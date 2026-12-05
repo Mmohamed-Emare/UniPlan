@@ -2,122 +2,103 @@
 ### Smart University Planner with AI Study Lab
 
 **Course:** CSAI 203 – Introduction to Software Engineering
-
-**Institution:** Zewail City of Science and Technology
-
-**Project Type:** Individual Project (TA-approved)
-
-**Current Deliverable:** Phase 4 – Core Functionality Prototype
-
-**Development Stack:** Python, Flask, SQLite, HTML, CSS, JavaScript, Jinja
+**Student :** Mohamed Khaled Mahboob Emera
+**Current phase:** Phase 4 – Core Functionality Prototype
+**Technology:** Python, Flask, SQLite, HTML, CSS , Jinja
 
 ---
 
-## 1. Project Overview
+## 1. Project overview
 
-UniPlan is a web-based academic planning and student productivity
-prototype designed to help students organize academic activities,
-manage personal tasks, plan course schedules, and monitor academic
-performance.
+UniPlan is a web application prototype for academic planning and student productivity. It supports selected course-planning workflows, timetable generation, assignment handling, personal academic tasks, and GPA calculations.
 
-The system uses simulated university data and is intended for
-academic demonstration. It does not connect to live university
-systems or modify official student records.
+The application uses simulated university records. It does not connect to a live university student-information system or learning-management system, and it does not change official student records.
 
-## 2. Implemented Core Functionality
+## 2. Phase 4 implemented scope
 
-The Phase 4 prototype focuses on ten functional requirements
-from the original SRS baseline.
+The current prototype implements the following ten core requirements from the project SRS:
 
-| Requirement | Functionality |
+| Requirement | Implemented functionality |
 |---|---|
-| FR-02 | Authentication and Role-Based Access |
-| FR-04 | Mock Course Catalogue Management |
-| FR-05 | Personal Course Selection |
-| FR-06 | Prerequisite and Capacity Validation |
-| FR-07 | Timetable Option Generation |
-| FR-08 | Schedule Lab Comparison and Selection |
-| FR-10 | Assignment Brief Management |
-| FR-11 | Student Assignment Information |
-| FR-12 | Final Assignment Submission and Receipt |
-| FR-13 | Personal Academic Task Tracking |
+| FR-02 | Authentication and role-based access |
+| FR-04 | Mock course catalogue management |
+| FR-05 | Personal course selection |
+| FR-06 | Prerequisite and section-capacity validation |
+| FR-07 | Timetable option generation |
+| FR-08 | Schedule Lab comparison and selection |
+| FR-10 | Assignment brief management |
+| FR-11 | Student assignment information |
+| FR-12 | Final assignment submission and receipt |
+| FR-13 | Personal academic task tracking |
 
-An additional GPA Calculator capability was implemented and tested
-as FR-21, based on the Phase 3 SRS Alignment Addendum.
+**Additional capability:** GPA Calculator (FR-21), covering numeric and letter-grade entry, grade-point conversion, semester GPA, cumulative GPA, and GPA-entry management.
 
-### Additional Implemented Capability
 
-**GPA Calculator – FR-21**
+## 3. Technology and architecture
 
-- Numeric grade entry.
-- Letter grade entry.
-- Grade-point conversion.
-- Semester GPA calculation.
-- Cumulative GPA calculation.
-- GPA entry creation, update, and removal.
-
-### Scope Limitations
-
-The following features are not claimed as fully implemented in
-the Phase 4 core prototype:
-
-- Complete calendar and study-session integration.
-- Personalized study-plan generation.
-- Missed-session recovery.
-- Reminder management.
-- Full AI Study Lab processing and quiz generation.
-
-These remain outside the currently demonstrated core feature set.
-
-## 3. Main Application Modules
-
-- **Authentication:** Shared sign-in and role-based access.
-- **Academic Management:** Course catalogue, academic records,
-  prerequisites, and course offerings.
-- **Course Planning:** Personal course selection and timetable
-  generation.
-- **GPA Calculator:** Numeric and letter-grade academic calculations.
-- **Assignment Management:** Staff assignment creation and student
-  final-file submission.
-- **Personal Tasks:** Student-owned task creation and status tracking.
-- **Administration:** Mock academic data and demo-account management.
-
-## 4. Technology Stack
-
-| Layer | Technology |
+| Area | Technology / approach |
 |---|---|
-| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Python and Flask |
+| Frontend | HTML, CSS|
 | Templates | Jinja |
-| Backend | Python, Flask |
 | Database | SQLite |
-| Architecture | Modular Monolith, MVC |
-| Version Control | Git and GitHub |
-| Design Diagrams | diagrams.net |
+| Application organization | Flask Blueprints / modular monolith |
+| Design pattern | Model–View–Controller (MVC) |
+| Version control | Git and GitHub |
 
-## 5. Project Structure
+The Flask application package is in `app/`. Route/controller modules are organized under `app/blueprints/`, the HTML views are under `app/templates/`, static assets are under `app/static/`, and the database schema and connection code are under `app/database/`.
+
+## 4. Repository structure
 
 ```text
 UniPlan/
-│
-├── app/
-│   ├── blueprints/
-│   ├── database/
-│   ├── models/
-│   ├── services/
-│   ├── static/
-│   ├── templates/
+├── app/                    # Flask application source package
+│   ├── blueprints/         # Admin, auth, courses, GPA, tasks, timetable, assignments
+│   ├── database/           # SQLite schema and connection management
+│   ├── static/             # CSS and image assets
+│   ├── templates/          # Jinja views
+│   ├── config.py
+│   ├── extensions.py
 │   └── __init__.py
-│
 ├── docs/
-│   ├── phase-2/
-│   └── phase-3/
-│
-├── migrations/
-├── scripts/
-├── tests/
-├── deployment/
-│
-├── run.py
+│   ├── phase-2/            # SRS baseline
+│   └── phase-3/            # Design submission and supporting artifacts
+├── migrations/             # Database migration scripts
+├── scripts/                # Dataset, administration, and audit scripts
+├── tests/                  # Manual test plan
+├── deployment/             # Local setup guide
+├── run.py                  # Application entry point
 ├── requirements.txt
-├── README.md
-└── .gitignore
+├── README_INSTALL.txt
+└── README.md
+```
+
+## 5. Project documents and test instructions
+
+- [Phase 2 SRS – PDF](docs/phase-2/baseline/UniPlan_Phase2_SRS_Technology_Aligned_v1.2.pdf)
+- [Phase 2 SRS – editable DOCX](docs/phase-2/baseline/UniPlan_Phase2_SRS_Technology_Aligned_v1.2.docx)
+- [Phase 3 Design Document – PDF](docs/phase-3/submission/UniPlan_Phase3_Submission/UniPlan_Phase3_Design_Document.pdf)
+- [Phase 3 Design Document – editable DOCX](docs/phase-3/submission/UniPlan_Phase3_Submission/UniPlan_Phase3_Design_Document.docx)
+- [Phase 3 deliverables overview](docs/phase-3/README.md)
+- [Phase 4 manual test plan](tests/MANUAL_TEST_PLAN.md)
+- [Local deployment and setup guide](deployment/SETUP.md)
+- [Local installation notes](README_INSTALL.txt)
+
+
+## 6. Local setup
+
+Use the instructions in [deployment/SETUP.md](deployment/SETUP.md) or [README_INSTALL.txt](README_INSTALL.txt).
+
+The application expects a prepared SQLite demonstration database at:
+
+`app/database/uniplan_test.db`
+
+
+
+## 7. Limitations
+
+- Academic records and course information are simulated.
+- The application is a local demonstration prototype.
+- The GPA scale is a project demonstration configuration, not an official university grading policy.
+- No live SIS/LMS integration or official enrollment action is provided.
+- AI Study Lab processing is not part of the demonstrated Phase 4 core scope.
