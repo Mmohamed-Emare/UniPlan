@@ -1,0 +1,492 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+{{ course["course_code"] }} | Course Details | EMARA University
+{% endblock %}
+
+{% block body_class %}site-page catalog-page course-detail-page{% endblock %}
+
+{% block head_extra %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/courses.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="catalog-container">
+
+    <!-- Breadcrumb -->
+    <nav class="course-breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ url_for('courses.catalog') }}">
+            Course Catalog
+        </a>
+
+        <span aria-hidden="true">/</span>
+
+        <span>{{ course["course_code"] }}</span>
+    </nav>
+
+
+    <!-- Course Hero -->
+    <section class="course-detail-hero">
+
+        <div class="course-detail-hero-content">
+
+            <span class="catalog-eyebrow">
+                COURSE INFORMATION
+            </span>
+
+            <span class="course-detail-code">
+                {{ course["course_code"] }}
+            </span>
+
+            <h1>{{ course["title"] }}</h1>
+
+            <p class="course-detail-department">
+                {{ course["department"] }}
+            </p>
+
+            <div class="course-detail-meta">
+
+                <div>
+                    <span>Credit Hours</span>
+                    <strong>{{ course["credits"] }}</strong>
+                </div>
+
+                {% if current_semester %}
+                    <div>
+                        <span>Current Semester</span>
+                        <strong>{{ current_semester["name"] }}</strong>
+                    </div>
+                {% else %}
+                    <div>
+                        <span>Academic Status</span>
+                        <strong>No current semester</strong>
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="course-detail-decoration" aria-hidden="true">
+            <span>EMARA</span>
+            <span>UNIVERSITY</span>
+        </div>
+
+    </section>
+
+
+    <!-- Demo Notice -->
+    <div class="demo-notice" role="note">
+
+        <span class="demo-notice-icon" aria-hidden="true">
+            ⓘ
+        </span>
+
+        <div class="demo-notice-content">
+
+            <strong>Demo Environment</strong>
+
+            <p>
+                Section capacities and enrollment figures are simulated
+                for demonstration purposes. They do not represent actual
+                university registrations. Adding a section to My Plan
+                is a planning action, not official registration.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Action Feedback -->
+    {% if notice %}
+        <div class="demo-notice" role="status">
+            <div class="demo-notice-content">
+                <strong>My Plan</strong>
+                <p>{{ notice }}</p>
+            </div>
+        </div>
+    {% endif %}
+
+
+    <!-- Course Information -->
+    <section class="detail-content-section">
+
+        <div class="detail-section-heading">
+
+            <span class="catalog-eyebrow">
+                ACADEMIC OVERVIEW
+            </span>
+
+            <h2>Course Information</h2>
+
+            <p>
+                Basic academic information about this course.
+            </p>
+
+        </div>
+
+        <div class="detail-information-grid">
+
+            <article class="detail-information-card">
+                <span>Course Code</span>
+                <strong>{{ course["course_code"] }}</strong>
+            </article>
+
+            <article class="detail-information-card">
+                <span>Course Title</span>
+                <strong>{{ course["title"] }}</strong>
+            </article>
+
+            <article class="detail-information-card">
+                <span>Department</span>
+                <strong>{{ course["department"] }}</strong>
+            </article>
+
+            <article class="detail-information-card">
+                <span>Credit Hours</span>
+                <strong>{{ course["credits"] }}</strong>
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- Prerequisites -->
+    <section class="detail-content-section">
+
+        <div class="detail-section-heading">
+
+            <span class="catalog-eyebrow">
+                COURSE REQUIREMENTS
+            </span>
+
+            <h2>Prerequisites</h2>
+
+            <p>
+                Courses that must be completed before taking this course.
+            </p>
+
+        </div>
+
+        {% if prerequisites %}
+
+            <div class="detail-prerequisite-list">
+
+                {% for prerequisite in prerequisites %}
+
+                    <article class="detail-prerequisite-card">
+
+                        <span class="prerequisite-tag">
+                            {{ prerequisite["course_code"] }}
+                        </span>
+
+                        <div>
+                            <strong>
+                                {{ prerequisite["title"] }}
+                            </strong>
+
+                            <span>
+                                {{ prerequisite["credits"] }} Credits
+                                · {{ prerequisite["department"] }}
+                            </span>
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+            <p class="detail-requirement-note">
+                All listed prerequisites are required.
+            </p>
+
+        {% else %}
+
+            <div class="detail-empty-state">
+                <strong>No Prerequisites</strong>
+
+                <p>
+                    No prerequisite courses are currently listed
+                    for this course.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Available Sections -->
+    <section class="detail-content-section">
+
+        <div class="detail-section-heading">
+
+            <span class="catalog-eyebrow">
+                SEMESTER OFFERINGS
+            </span>
+
+            <h2>Available Sections</h2>
+
+            <p>
+                Review the section schedules, meeting locations,
+                and simulated seat availability. You can add one
+                section of this course to My Plan.
+            </p>
+
+        </div>
+
+
+        {% if not current_semester %}
+
+            <div class="detail-empty-state">
+
+                <strong>No Current Semester</strong>
+
+                <p>
+                    A current semester has not been configured yet.
+                    Section offerings cannot be displayed.
+                </p>
+
+            </div>
+
+        {% elif sections %}
+
+            <div class="detail-sections-grid">
+
+                {% for section in sections %}
+
+                    <article class="detail-section-card">
+
+                        <div class="detail-section-card-header">
+
+                            <div>
+                                <span>SECTION</span>
+
+                                <h3>
+                                    {{ section["section_code"] }}
+                                </h3>
+                            </div>
+
+                            {% if section["available_seats"] > 0 %}
+
+                                <span class="section-status available">
+                                    Available
+                                </span>
+
+                            {% else %}
+
+                                <span class="section-status full">
+                                    Full
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- Capacity -->
+                        <div class="detail-capacity">
+
+                            <div class="detail-capacity-heading">
+
+                                <span>
+                                    Demo occupancy
+                                </span>
+
+                                <strong>
+                                    {{ section["enrolled_count"] }}
+                                    / {{ section["capacity"] }}
+                                </strong>
+
+                            </div>
+
+                            {% if section["capacity"] > 0 %}
+
+                                {% set percentage = (
+                                    section["enrolled_count"]
+                                    / section["capacity"] * 100
+                                ) %}
+
+                            {% else %}
+
+                                {% set percentage = 0 %}
+
+                            {% endif %}
+
+                            {% set percentage = [
+                                percentage, 100
+                            ] | min %}
+
+                            {% set percentage = [
+                                percentage, 0
+                            ] | max %}
+
+                            <progress
+                                class="capacity-progress {% if section['available_seats'] == 0 %}capacity-full{% endif %}"
+                                value="{{ percentage | round(1) }}"
+                                max="100"
+                                aria-label="Simulated section occupancy"
+                            >
+                                {{ percentage | round(1) }}%
+                            </progress>
+
+                            <strong class="detail-seats-available">
+                                {{ section["available_seats"] }}
+                                demo seats available
+                            </strong>
+
+                        </div>
+
+
+                        <!-- Meeting Schedule -->
+                        <div class="detail-meetings">
+
+                            <h4>Meeting Schedule</h4>
+
+                            {% if section["meetings"] %}
+
+                                {% for meeting in section["meetings"] %}
+
+                                    <div class="detail-meeting-row">
+
+                                        <div class="detail-meeting-day">
+                                            {{ meeting["day_of_week"] }}
+                                        </div>
+
+                                        <div class="detail-meeting-info">
+
+                                            <strong>
+                                                {{ meeting["start_time"] }}
+                                                –
+                                                {{ meeting["end_time"] }}
+                                            </strong>
+
+                                            <span>
+                                                {% if meeting["location"] %}
+                                                    {{ meeting["location"] }}
+                                                {% else %}
+                                                    Location not assigned
+                                                {% endif %}
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                {% endfor %}
+
+                            {% else %}
+
+                                <p class="detail-no-meetings">
+                                    No meeting schedule has been assigned.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- My Plan Actions -->
+                        <div class="detail-plan-action">
+
+                            {% if section["section_id"] in planned_section_ids %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'courses.remove_section_from_plan',
+                                        course_id=course['course_id'],
+                                        section_id=section['section_id']
+                                    ) }}"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button type="submit">
+                                        Remove from My Plan
+                                    </button>
+                                </form>
+
+                                <p>
+                                    This section is currently in your plan.
+                                </p>
+
+                            {% elif section["available_seats"] > 0 %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'courses.add_section_to_plan',
+                                        course_id=course['course_id'],
+                                        section_id=section['section_id']
+                                    ) }}"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button type="submit">
+                                        Add to My Plan
+                                    </button>
+                                </form>
+
+                            {% else %}
+
+                                <button type="button" disabled>
+                                    Section Full
+                                </button>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="detail-empty-state">
+
+                <strong>No Sections Available</strong>
+
+                <p>
+                    This course does not have any active sections
+                    in the current semester.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Back to Catalog -->
+    <div class="detail-back-action">
+
+        <a href="{{ url_for('courses.catalog') }}">
+            <span aria-hidden="true">←</span>
+            Back to Course Catalog
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

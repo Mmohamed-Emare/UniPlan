@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}UniPlan | Semester Management{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/admin_courses.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-courses-page">
+
+    <header class="catalog-header">
+        <div>
+            <p class="catalog-eyebrow">ACADEMIC CONFIGURATION</p>
+            <h1>Semester Management</h1>
+            <p>
+                Create and maintain simulated academic semesters.
+                Only one semester can be marked as current.
+            </p>
+        </div>
+
+        <div class="catalog-header-actions">
+            <a
+                href="{{ url_for('admin.course_catalog') }}"
+                class="catalog-back-link"
+            >
+                ← Course Catalogue
+            </a>
+            <a
+                href="{{ url_for('admin.dashboard') }}"
+                class="catalog-back-link"
+            >
+                Admin Dashboard
+            </a>
+        </div>
+    </header>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="catalog-flashes">
+                {% for category, message in messages %}
+                    <div class="catalog-flash {{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    <section class="catalog-panel">
+
+        <div class="catalog-panel-heading">
+            <div>
+                <p class="catalog-eyebrow">NEW ACADEMIC PERIOD</p>
+                <h2>Create Semester</h2>
+                <p>
+                    Add a simulated semester to the academic calendar.
+                </p>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('admin.create_semester') }}"
+            class="catalog-form"
+        >
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="catalog-form-grid">
+
+                <div class="catalog-field">
+                    <label for="new_semester_code">Semester Code</label>
+                    <input
+                        type="text"
+                        id="new_semester_code"
+                        name="code"
+                        maxlength="30"
+                        placeholder="SPRING-2027"
+                        required
+                    >
+                </div>
+
+                <div class="catalog-field">
+                    <label for="new_semester_name">Semester Name</label>
+                    <input
+                        type="text"
+                        id="new_semester_name"
+                        name="name"
+                        maxlength="100"
+                        placeholder="Spring 2027"
+                        required
+                    >
+                </div>
+
+                <div class="catalog-field">
+                    <label for="new_semester_start">Start Date</label>
+                    <input
+                        type="date"
+                        id="new_semester_start"
+                        name="start_date"
+                        required
+                    >
+                </div>
+
+                <div class="catalog-field">
+                    <label for="new_semester_end">End Date</label>
+                    <input
+                        type="date"
+                        id="new_semester_end"
+                        name="end_date"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit" class="catalog-primary-button">
+                Create Semester
+            </button>
+        </form>
+
+    </section>
+
+
+    <section class="catalog-panel">
+
+        <div class="catalog-panel-heading">
+            <div>
+                <p class="catalog-eyebrow">ACADEMIC CALENDAR</p>
+                <h2>Existing Semesters</h2>
+                <p>
+                    Update semester details or select the current academic
+                    semester.
+                </p>
+            </div>
+
+            <span class="semester-count">
+                {{ semesters|length }} semesters
+            </span>
+        </div>
+
+
+        <div class="semester-list">
+
+            {% for semester in semesters %}
+
+                <article class="semester-card">
+
+                    <div class="semester-card-heading">
+
+                        <div>
+                            <span class="semester-code">
+                                {{ semester['code'] }}
+                            </span>
+
+                            <h3>{{ semester['name'] }}</h3>
+
+                            <p>
+                                {{ semester['start_date'] }}
+                                &nbsp;—&nbsp;
+                                {{ semester['end_date'] }}
+                            </p>
+                        </div>
+
+                        {% if semester['is_current'] %}
+                            <span class="catalog-status active">
+                                Current Semester
+                            </span>
+                        {% else %}
+                            <span class="catalog-status inactive">
+                                Not Current
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'admin.update_semester',
+                            semester_id=semester['semester_id']
+                        ) }}"
+                        class="semester-edit-form"
+                    >
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <div class="catalog-form-grid">
+
+                            <div class="catalog-field">
+                                <label>Semester Code</label>
+                                <input
+                                    type="text"
+                                    name="code"
+                                    maxlength="30"
+                                    value="{{ semester['code'] }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="catalog-field">
+                                <label>Semester Name</label>
+                                <input
+                                    type="text"
+                                    name="name"
+                                    maxlength="100"
+                                    value="{{ semester['name'] }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="catalog-field">
+                                <label>Start Date</label>
+                                <input
+                                    type="date"
+                                    name="start_date"
+                                    value="{{ semester['start_date'] }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="catalog-field">
+                                <label>End Date</label>
+                                <input
+                                    type="date"
+                                    name="end_date"
+                                    value="{{ semester['end_date'] }}"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="semester-actions">
+
+                            <button
+                                type="submit"
+                                class="catalog-primary-button"
+                            >
+                                Save Changes
+                            </button>
+
+                        </div>
+                    </form>
+
+
+                    {% if not semester['is_current'] %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for(
+                                'admin.set_current_semester',
+                                semester_id=semester['semester_id']
+                            ) }}"
+                            class="semester-current-form"
+                        >
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}"
+                            >
+
+                            <button
+                                type="submit"
+                                class="catalog-secondary-button"
+                            >
+                                Set as Current Semester
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                </article>
+
+            {% else %}
+
+                <div class="catalog-empty">
+                    No semesters have been created yet.
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

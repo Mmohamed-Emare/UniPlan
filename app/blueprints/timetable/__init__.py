@@ -1,0 +1,1 @@
+from app.blueprints.timetable.routes import timetable_bp

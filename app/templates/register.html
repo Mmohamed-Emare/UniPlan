@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}
+Create Account | UniPlan
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+
+    <h2>Create Your Account</h2>
+
+    <p>Join UniPlan and organize your university life.</p>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    {% if success %}
+        <p class="success-message">{{ success }}</p>
+        <a href="{{ url_for('auth.login') }}">Go to Login</a>
+    {% else %}
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="full_name">Full Name</label>
+            <input type="text" id="full_name" name="full_name"
+                   placeholder="Enter your full name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email"
+                   placeholder="Enter your email" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   placeholder="At least 8 characters"
+                   minlength="8" required>
+        </div>
+
+        <div class="form-group">
+            <label for="student_number">Student Number</label>
+            <input type="text" id="student_number" name="student_number"
+                   placeholder="Enter your student number" required>
+        </div>
+
+        <div class="form-group">
+            <label for="program">Academic Program</label>
+            <input type="text" id="program" name="program"
+                   placeholder="e.g. Data Science and AI" required>
+        </div>
+
+        <div class="form-group">
+            <label for="academic_level">Academic Level</label>
+            <input type="number" id="academic_level"
+                   name="academic_level" min="1"
+                   placeholder="Enter your academic level" required>
+        </div>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <p>
+        Already have an account?
+        <a href="{{ url_for('auth.login') }}">Login</a>
+    </p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

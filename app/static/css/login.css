@@ -1,0 +1,731 @@
+
+/* =========================================
+   EMARA UNIVERSITY | UNIPLAN LOGIN PORTAL
+   ========================================= */
+
+.login-page {
+    --brown-950: #352014;
+    --brown-900: #482b19;
+    --brown-800: #634027;
+    --brown-700: #80552f;
+
+    --gold-600: #ae8148;
+    --gold-400: #c8a574;
+
+    --cream-100: #fffdf9;
+    --cream-200: #f8f4ed;
+    --cream-300: #eee5d8;
+
+    --text-main: #382719;
+    --text-muted: #827465;
+
+    margin: 0;
+    padding: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    background: var(--cream-200);
+    color: var(--text-main);
+
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.login-page *,
+.login-page *::before,
+.login-page *::after {
+    box-sizing: border-box;
+}
+
+.login-page .login-main {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+/* MAIN TWO-COLUMN LAYOUT */
+
+.login-page .portal {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* =========================================
+   LEFT: UNIVERSITY BRANDING
+   ========================================= */
+
+.university-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    min-width: 0;
+    min-height: 100vh;
+
+    background-color: #725033;
+}
+
+.campus-background {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+
+    background-image:
+        url("../images/emara-campus-background.jpg");
+
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+
+    transform: scale(1.015);
+}
+
+.campus-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(49, 29, 16, 0.32) 0%,
+            rgba(49, 29, 16, 0.18) 40%,
+            rgba(49, 29, 16, 0.78) 100%
+        ),
+        linear-gradient(
+            90deg,
+            rgba(49, 29, 16, 0.15),
+            transparent
+        );
+}
+
+.university-content {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 100vh;
+    padding: 65px 45px 95px;
+
+    color: #fffaf1;
+    text-align: center;
+}
+
+.university-identity {
+    width: 100%;
+    max-width: 580px;
+    margin: auto;
+}
+
+.university-emblem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 24px;
+
+    border: 1px solid rgba(238, 209, 163, 0.9);
+    border-radius: 50%;
+
+    color: #f1d6a9;
+    background: rgba(53, 32, 20, 0.28);
+
+    outline: 5px solid rgba(241, 214, 169, 0.12);
+}
+
+.university-emblem span {
+    font-family: Georgia, serif;
+    font-size: 27px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.identity-overline {
+    margin: 0 0 10px;
+
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 5px;
+
+    color: #f2d9b5;
+}
+
+.university-identity h1 {
+    margin: 0;
+
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(54px, 6.2vw, 88px);
+    font-weight: 500;
+    letter-spacing: 8px;
+    line-height: 1.05;
+
+    color: #fffaf0;
+}
+
+.university-identity h2 {
+    margin: 12px 0 0;
+
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(19px, 2.2vw, 29px);
+    font-weight: 400;
+    letter-spacing: 9px;
+
+    color: #f0d6ae;
+}
+
+.identity-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 17px;
+
+    margin: 25px auto 0;
+}
+
+.identity-divider span {
+    width: 52px;
+    height: 1px;
+    background: #d6b17e;
+}
+
+.identity-divider p {
+    margin: 0;
+
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 4px;
+
+    color: #f0d6ae;
+}
+
+.university-motto {
+    margin: 25px 0 0;
+
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    font-style: italic;
+    letter-spacing: 0.5px;
+
+    color: #fff4e3;
+}
+
+.campus-message {
+    position: absolute;
+    bottom: 42px;
+    left: 30px;
+    right: 30px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+}
+
+.message-line {
+    width: 55px;
+    height: 2px;
+    background: #d4ad77;
+}
+
+.campus-message p {
+    margin: 0;
+
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+
+    color: #f9e9d1;
+}
+
+.group-brand {
+    position: absolute;
+    top: 24px;
+    left: 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 116px;
+    min-height: 58px;
+    padding: 8px 12px;
+
+    border-radius: 5px;
+    background: rgba(255, 253, 249, 0.94);
+}
+
+.group-brand img {
+    display: block;
+    width: 100%;
+    max-height: 48px;
+    object-fit: contain;
+}
+
+/* =========================================
+   RIGHT: AUTHENTICATION
+   ========================================= */
+
+.authentication-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 100vh;
+    padding: 60px 50px;
+
+    background:
+        radial-gradient(
+            ellipse at top right,
+            rgba(200, 165, 116, 0.12),
+            transparent 45%
+        ),
+        var(--cream-200);
+}
+
+.authentication-content {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 455px;
+    min-height: 600px;
+}
+
+.language-label {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.language-current {
+    color: var(--brown-900);
+}
+
+.language-divider,
+.language-other {
+    color: #b4a18a;
+}
+
+.login-content {
+    width: 100%;
+    padding: 30px 0;
+}
+
+.product-identity {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+
+    margin-bottom: 48px;
+}
+
+.uniplan-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 55px;
+    height: 55px;
+
+    border-radius: 14px;
+    background: var(--brown-900);
+}
+
+.uniplan-mark svg {
+    width: 35px;
+    height: 35px;
+
+    fill: none;
+    stroke: #e6c79d;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.product-identity h2 {
+    margin: 0;
+
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 39px;
+    font-weight: 600;
+    letter-spacing: -1px;
+
+    color: var(--brown-950);
+}
+
+.product-identity p {
+    margin: 4px 0 0;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.1px;
+
+    color: var(--gold-600);
+}
+
+.product-identity p span {
+    padding: 0 3px;
+    color: #c6a16e;
+}
+
+.welcome-block {
+    margin-bottom: 31px;
+    text-align: center;
+}
+
+.welcome-eyebrow {
+    margin: 0 0 12px;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+
+    color: var(--gold-600);
+}
+
+.welcome-block h3 {
+    margin: 0;
+
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 3vw, 38px);
+    font-weight: 500;
+    letter-spacing: -0.7px;
+
+    color: var(--brown-950);
+}
+
+.welcome-description {
+    margin: 11px 0 0;
+
+    font-size: 14px;
+    line-height: 1.6;
+
+    color: var(--text-muted);
+}
+
+.login-error {
+    margin-bottom: 20px;
+    padding: 12px 15px;
+
+    border: 1px solid #e7bdb3;
+    border-radius: 7px;
+
+    background: #fff2ef;
+    color: #963f31;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 21px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.form-field label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--brown-900);
+}
+
+.form-field input {
+    display: block;
+
+    width: 100%;
+    height: 53px;
+    padding: 0 16px;
+
+    border: 1px solid #ded2c2;
+    border-radius: 7px;
+    outline: none;
+
+    background: #fffefa;
+    color: var(--text-main);
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-field input::placeholder {
+    color: #b0a394;
+}
+
+.form-field input:focus {
+    border-color: var(--gold-600);
+    box-shadow: 0 0 0 3px rgba(174, 129, 72, 0.12);
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 65px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+
+    transform: translateY(-50%);
+
+    border: 0;
+    padding: 5px;
+
+    background: transparent;
+    color: var(--brown-700);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.sign-in-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+
+    width: 100%;
+    height: 54px;
+    margin-top: 5px;
+
+    border: 0;
+    border-radius: 7px;
+
+    background: var(--brown-900);
+    color: #fffaf2;
+
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+
+    cursor: pointer;
+
+    transition: background 0.2s, transform 0.2s;
+}
+
+.sign-in-button:hover {
+    background: var(--brown-700);
+    transform: translateY(-1px);
+}
+
+.sign-in-button span {
+    font-size: 19px;
+}
+
+.administrator-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    margin-top: 34px;
+}
+
+.administrator-note p {
+    margin: 0;
+
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+
+    color: var(--text-muted);
+}
+
+.admin-line {
+    width: 24px;
+    height: 1px;
+    background: #d8c8b3;
+}
+
+.portal-footer {
+    margin: 28px 0 0;
+
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-align: center;
+    text-transform: uppercase;
+
+    color: #aa9985;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (min-width: 1100px) and (min-height: 720px) {
+
+    .authentication-content {
+        min-height: 650px;
+    }
+
+    .login-content {
+        padding: 35px 0;
+    }
+
+}
+
+@media (max-width: 900px) {
+
+    .login-page .portal {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+
+    .authentication-panel {
+        padding: 55px 30px;
+    }
+
+    .university-content {
+        padding-left: 25px;
+        padding-right: 25px;
+    }
+
+    .university-identity h1 {
+        letter-spacing: 5px;
+    }
+
+    .university-identity h2 {
+        letter-spacing: 5px;
+    }
+
+}
+
+@media (max-width: 680px) {
+
+    .login-page .portal {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .university-panel {
+        min-height: 290px;
+    }
+
+    .university-content {
+        min-height: 290px;
+        padding: 60px 20px 55px;
+    }
+
+    .university-emblem {
+        width: 52px;
+        height: 52px;
+        margin-bottom: 12px;
+    }
+
+    .university-emblem span {
+        font-size: 20px;
+    }
+
+    .identity-overline {
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .university-identity h1 {
+        font-size: 43px;
+        letter-spacing: 5px;
+    }
+
+    .university-identity h2 {
+        margin-top: 6px;
+        font-size: 16px;
+        letter-spacing: 5px;
+    }
+
+    .identity-divider {
+        margin-top: 12px;
+    }
+
+    .university-motto {
+        margin-top: 10px;
+        font-size: 14px;
+    }
+
+    .campus-message {
+        display: none;
+    }
+
+    .group-brand {
+        top: 12px;
+        left: 12px;
+        width: 75px;
+        min-height: 38px;
+        padding: 5px 7px;
+    }
+
+    .group-brand img {
+        max-height: 30px;
+    }
+
+    .authentication-panel {
+        min-height: 600px;
+        padding: 65px 24px 40px;
+    }
+
+    .authentication-content {
+        min-height: auto;
+        max-width: 440px;
+    }
+
+    .product-identity {
+        margin-bottom: 35px;
+    }
+
+    .login-content {
+        padding: 20px 0;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .authentication-panel {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .product-identity h2 {
+        font-size: 34px;
+    }
+
+    .welcome-block h3 {
+        font-size: 29px;
+    }
+
+}

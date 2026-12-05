@@ -1,0 +1,512 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}EMARA University | UniPlan{% endblock %}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    {% if request.endpoint == 'timetable.schedule_lab' %}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/timetable.css') }}"
+    >
+    {% endif %}
+
+    {% if request.endpoint == 'auth.profile' %}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/profile.css') }}"
+    >
+    {% endif %}
+
+    {% block head_extra %}{% endblock %}
+
+    <style>
+        .notification-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(25, 20, 15, 0.66);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            animation: notificationFadeIn 0.25s ease;
+        }
+
+        .notification-modal {
+            position: relative;
+            width: min(100%, 520px);
+            padding: 42px 38px 36px;
+            border-radius: 18px;
+            background: #fffdf8;
+            border: 1px solid rgba(174, 137, 76, 0.35);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+            text-align: center;
+            animation: notificationSlideIn 0.3s ease;
+        }
+
+        .notification-close {
+            position: absolute;
+            top: 15px;
+            right: 17px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 50%;
+            background: #f1ece3;
+            color: #59432c;
+            font-size: 25px;
+            line-height: 1;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .notification-close:hover {
+            background: #e5d7c0;
+            transform: rotate(90deg);
+        }
+
+        .notification-logo {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid #e8dcc6;
+            box-shadow: 0 5px 18px rgba(95, 67, 36, 0.10);
+        }
+
+        .notification-logo img {
+            width: 86%;
+            height: 86%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .notification-modal h2 {
+            margin: 0 0 13px;
+            color: #493725;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .notification-modal p {
+            margin: 0;
+            color: #665b4e;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .notification-message {
+            margin: 8px 0 !important;
+        }
+
+        .notification-message.success {
+            color: #386b42;
+        }
+
+        .notification-message.danger,
+        .notification-message.error {
+            color: #a33b32;
+        }
+
+        .notification-message.warning {
+            color: #946b23;
+        }
+
+        .notification-message.info {
+            color: #49677d;
+        }
+
+        .notification-dismiss {
+            margin-top: 28px;
+            min-width: 130px;
+            padding: 12px 26px;
+            border: none;
+            border-radius: 8px;
+            background: #765532;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .notification-dismiss:hover {
+            background: #5c4026;
+            transform: translateY(-1px);
+        }
+
+        .notification-overlay[hidden] {
+            display: none;
+        }
+
+        .course-detail-page .demo-notice[role="status"] {
+            display: none !important;
+        }
+
+        .site-nav-logout-form {
+            display: inline-flex;
+            margin: 0;
+        }
+
+        .site-nav-logout-button {
+            font: inherit;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
+        .site-nav-account {
+            color: #765532;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        @keyframes notificationFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes notificationSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .notification-overlay {
+                padding: 16px;
+            }
+
+            .notification-modal {
+                padding: 42px 23px 28px;
+            }
+
+            .notification-modal h2 {
+                font-size: 22px;
+            }
+
+            .notification-modal p {
+                font-size: 15px;
+            }
+
+            .notification-logo {
+                width: 88px;
+                height: 88px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .notification-overlay,
+            .notification-modal {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="{% block body_class %}site-page{% endblock %}">
+
+    {% set flashed_messages = get_flashed_messages(with_categories=true) %}
+
+    {% block site_header %}
+    <header class="site-header">
+
+        <div class="site-brand">
+            <div class="site-brand-logo">
+                <img
+                    src="{{ url_for('static', filename='images/emara-group-logo.png') }}"
+                    alt="EMARA University Logo"
+                >
+            </div>
+
+            <div class="site-brand-text">
+                <span class="site-university-name">EMARA UNIVERSITY</span>
+                <span class="site-product-name">UniPlan Academic Portal</span>
+            </div>
+        </div>
+
+        <nav class="site-navigation" aria-label="Main navigation">
+
+            {% if session.get("user_id") %}
+
+                {% if session.get("role") == "STUDENT" %}
+                    <a
+                        href="{{ url_for('auth.dashboard') }}"
+                        class="nav-link {% if request.endpoint == 'auth.dashboard' %}active{% endif %}"
+                    >Dashboard</a>
+
+                    <a
+                        href="{{ url_for('auth.profile') }}"
+                        class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}"
+                    >My Profile</a>
+
+                    <a
+                        href="{{ url_for('courses.catalog') }}"
+                        class="nav-link {% if request.endpoint in ['courses.catalog', 'courses.course_details'] %}active{% endif %}"
+                    >Course Catalog</a>
+
+                    <a
+                        href="{{ url_for('timetable.schedule_lab') }}"
+                        class="nav-link {% if request.endpoint == 'timetable.schedule_lab' %}active{% endif %}"
+                    >Schedule Lab</a>
+
+                    <a href="{{ url_for('auth.dashboard') }}#workspace" class="nav-link">My Workspace</a>
+                    <a href="{{ url_for('auth.dashboard') }}#university" class="nav-link">University</a>
+
+                {% elif session.get("role") == "ADMIN" %}
+                    <a
+                        href="{{ url_for('admin.dashboard') }}"
+                        class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}"
+                    >Admin Dashboard</a>
+
+                    <a
+                        href="{{ url_for('admin.users') }}"
+                        class="nav-link {% if request.endpoint in ['admin.users', 'admin.create_staff_user', 'admin.toggle_user_status'] %}active{% endif %}"
+                    >User Management</a>
+
+                    <a
+                        href="{{ url_for('admin.assignments') }}"
+                        class="nav-link {% if request.endpoint in ['admin.assignments', 'admin.create_staff_assignment', 'admin.remove_staff_assignment'] %}active{% endif %}"
+                    >Staff Assignments</a>
+
+                    <a
+                        href="{{ url_for('admin.academic_records') }}"
+                        class="nav-link {% if request.endpoint in ['admin.academic_records', 'admin.create_academic_record'] %}active{% endif %}"
+                    >Academic Records</a>
+
+                {% elif session.get("role") in ["TA", "INSTRUCTOR"] %}
+                    <span class="nav-link">Teaching Staff Access</span>
+                {% endif %}
+
+                <span class="site-nav-account">{{ session.get("full_name", "") }}</span>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('auth.logout') }}"
+                    class="site-nav-logout-form"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+                    <button type="submit" class="nav-link site-nav-logout-button">
+                        Sign Out
+                    </button>
+                </form>
+
+            {% else %}
+                <a
+                    href="{{ url_for('main.home') }}"
+                    class="nav-link {% if request.endpoint == 'main.home' %}active{% endif %}"
+                >Home</a>
+                <a
+                    href="{{ url_for('auth.login') }}"
+                    class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}"
+                >Sign In</a>
+            {% endif %}
+
+        </nav>
+    </header>
+    {% endblock %}
+
+
+    <main class="{% block main_class %}site-main{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+
+
+    {% block site_footer %}
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div>
+                <span class="footer-university">EMARA UNIVERSITY</span>
+                <p>Smart University Planner with AI Study Lab</p>
+            </div>
+            <p class="footer-copyright">
+                &copy; 2026 EMARA University. All rights reserved.
+            </p>
+        </div>
+    </footer>
+    {% endblock %}
+
+
+    {% if notice or flashed_messages %}
+    <div
+        class="notification-overlay"
+        id="globalNotification"
+        role="presentation"
+    >
+        <section
+            class="notification-modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="notificationTitle"
+            aria-describedby="notificationMessage"
+        >
+            <button
+                type="button"
+                class="notification-close"
+                id="notificationClose"
+                aria-label="Close notification"
+            >&times;</button>
+
+            <div class="notification-logo">
+                <img
+                    src="{{ url_for('static', filename='images/emara-group-logo.png') }}"
+                    alt="EMARA Group Logo"
+                >
+            </div>
+
+            <h2 id="notificationTitle">
+                {% if notice %}
+                    My Plan
+                {% elif flashed_messages[0][0] == 'success' %}
+                    Success
+                {% elif flashed_messages[0][0] in ['danger', 'error'] %}
+                    Something went wrong
+                {% elif flashed_messages[0][0] == 'warning' %}
+                    Attention
+                {% else %}
+                    Notification
+                {% endif %}
+            </h2>
+
+            <div id="notificationMessage">
+
+                {% if notice %}
+
+                    <p>{{ notice }}</p>
+
+                {% else %}
+
+                    {% for category, message in flashed_messages %}
+                        <p class="notification-message {{ category }}">
+                            {{ message }}
+                        </p>
+                    {% endfor %}
+
+                {% endif %}
+
+            </div>
+
+            <button
+                type="button"
+                class="notification-dismiss"
+                id="notificationDismiss"
+            >Got it</button>
+        </section>
+    </div>
+    {% endif %}
+
+
+    <script>
+        (function () {
+            const overlay = document.getElementById("globalNotification");
+
+            if (!overlay) {
+                return;
+            }
+
+            const closeButton = document.getElementById("notificationClose");
+            const dismissButton = document.getElementById("notificationDismiss");
+
+            function closeNotification() {
+                overlay.hidden = true;
+            }
+
+            closeButton.addEventListener("click", closeNotification);
+            dismissButton.addEventListener("click", closeNotification);
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape" && !overlay.hidden) {
+                    closeNotification();
+                }
+            });
+
+            closeButton.focus();
+
+            try {
+                const AudioContext =
+                    window.AudioContext || window.webkitAudioContext;
+
+                if (AudioContext) {
+                    const audioContext = new AudioContext();
+
+                    function playNotificationSound() {
+                        const oscillator = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+
+                        oscillator.type = "sine";
+                        oscillator.frequency.setValueAtTime(
+                            660,
+                            audioContext.currentTime
+                        );
+
+                        gain.gain.setValueAtTime(
+                            0.0001,
+                            audioContext.currentTime
+                        );
+
+                        gain.gain.exponentialRampToValueAtTime(
+                            0.12,
+                            audioContext.currentTime + 0.03
+                        );
+
+                        gain.gain.exponentialRampToValueAtTime(
+                            0.0001,
+                            audioContext.currentTime + 0.22
+                        );
+
+                        oscillator.connect(gain);
+                        gain.connect(audioContext.destination);
+
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.23);
+                    }
+
+                    if (audioContext.state === "running") {
+                        playNotificationSound();
+                    } else {
+                        audioContext.resume().then(function () {
+                            playNotificationSound();
+                        }).catch(function () {
+                            // Notification remains visible without sound.
+                        });
+                    }
+                }
+            } catch (error) {
+                // Audio is optional.
+            }
+        })();
+    </script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,418 @@
+
+{% extends "base.html" %}
+
+{% block title %}UniPlan | Administrator Dashboard{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/admin.css') }}"
+>
+<style>
+    .admin-tools {
+        margin: 0 0 32px;
+    }
+
+    .admin-tools-heading {
+        margin-bottom: 16px;
+    }
+
+    .admin-tools-heading h2 {
+        margin: 0;
+        color: #493725;
+        font-size: 21px;
+    }
+
+    .admin-tools-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+    }
+
+    .admin-tool-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 23px;
+        border: 1px solid #e9e1d5;
+        border-radius: 12px;
+        background: #ffffff;
+        text-decoration: none;
+        color: inherit;
+        box-shadow: 0 5px 16px rgba(73, 55, 37, 0.035);
+        transition: transform 0.2s ease, box-shadow 0.2s ease,
+                    border-color 0.2s ease;
+    }
+
+    .admin-tool-card:hover {
+        transform: translateY(-3px);
+        border-color: #cbb797;
+        box-shadow: 0 9px 23px rgba(73, 55, 37, 0.09);
+    }
+
+    .admin-tool-info {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .admin-tool-icon {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #f3ede3;
+        color: #765532;
+        font-size: 22px;
+    }
+
+    .admin-tool-text h3 {
+        margin: 1px 0 7px;
+        color: #493725;
+        font-size: 15px;
+    }
+
+    .admin-tool-text p {
+        margin: 0;
+        color: #827666;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .admin-tool-arrow {
+        flex-shrink: 0;
+        color: #a17b4c;
+        font-size: 23px;
+        transition: transform 0.2s ease;
+    }
+
+    .admin-tool-card:hover .admin-tool-arrow {
+        transform: translateX(4px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .admin-tool-card,
+        .admin-tool-arrow {
+            transition: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-dashboard">
+
+    <section class="admin-welcome">
+        <div>
+            <p class="admin-eyebrow">EMARA UNIVERSITY | ADMINISTRATION</p>
+            <h1>Administrator Dashboard</h1>
+            <p>
+                Monitor university data, accounts, and academic activity
+                from one central workspace.
+            </p>
+        </div>
+
+        <div class="admin-profile">
+            <span class="admin-profile-label">SIGNED IN AS</span>
+            <strong>{{ session.get("full_name") }}</strong>
+            <span class="admin-role">Administrator</span>
+        </div>
+    </section>
+
+
+    <section class="admin-tools">
+        <div class="admin-tools-heading">
+            <p class="admin-eyebrow">ADMINISTRATION</p>
+            <h2>Administration Tools</h2>
+        </div>
+
+        <div class="admin-tools-grid">
+
+            <a href="{{ url_for('admin.users') }}" class="admin-tool-card">
+                <div class="admin-tool-info">
+                    <div class="admin-tool-icon" aria-hidden="true">♙</div>
+                    <div class="admin-tool-text">
+                        <h3>User Management</h3>
+                        <p>
+                            View, search, filter, create, activate,
+                            and deactivate university accounts.
+                        </p>
+                    </div>
+                </div>
+                <span class="admin-tool-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a href="{{ url_for('admin.course_catalog') }}" class="admin-tool-card">
+                <div class="admin-tool-info">
+                    <div class="admin-tool-icon" aria-hidden="true">▦</div>
+                    <div class="admin-tool-text">
+                        <h3>Course Catalogue</h3>
+                        <p>
+                            Create, review, update, and deactivate simulated
+                            university courses.
+                        </p>
+                    </div>
+                </div>
+                <span class="admin-tool-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a href="{{ url_for('admin.assignments') }}" class="admin-tool-card">
+                <div class="admin-tool-info">
+                    <div class="admin-tool-icon" aria-hidden="true">♧</div>
+                    <div class="admin-tool-text">
+                        <h3>Staff Assignments</h3>
+                        <p>
+                            Assign instructors and teaching assistants
+                            to courses and academic sections.
+                        </p>
+                    </div>
+                </div>
+                <span class="admin-tool-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a href="{{ url_for('admin.academic_records') }}" class="admin-tool-card">
+                <div class="admin-tool-info">
+                    <div class="admin-tool-icon" aria-hidden="true">▤</div>
+                    <div class="admin-tool-text">
+                        <h3>Academic Records</h3>
+                        <p>
+                            Record and review students' passed and failed
+                            course attempts for prerequisite validation.
+                        </p>
+                    </div>
+                </div>
+                <span class="admin-tool-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a
+                href="{{ url_for('admin.gpa_scale') }}"
+                class="admin-tool-card"
+            >
+                <div class="admin-tool-info">
+                    <div class="admin-tool-icon" aria-hidden="true">◈</div>
+
+                    <div class="admin-tool-text">
+                        <h3>GPA Scale Management</h3>
+
+                        <p>
+                            Configure the simulated letter-grade ranges
+                            and their corresponding GPA points.
+                        </p>
+                    </div>
+                </div>
+
+                <span class="admin-tool-arrow" aria-hidden="true">→</span>
+            </a>
+
+        </div>
+    </section>
+
+
+    <section class="admin-semester">
+        <div class="admin-section-heading">
+            <div>
+                <p class="admin-eyebrow">ACADEMIC PERIOD</p>
+                <h2>Current Semester</h2>
+            </div>
+        </div>
+
+        {% if current_semester %}
+            <div class="semester-information">
+                <div>
+                    <span>Semester</span>
+                    <strong>{{ current_semester["name"] }}</strong>
+                </div>
+                <div>
+                    <span>Semester Code</span>
+                    <strong>{{ current_semester["code"] }}</strong>
+                </div>
+                <div>
+                    <span>Start Date</span>
+                    <strong>{{ current_semester["start_date"] }}</strong>
+                </div>
+                <div>
+                    <span>End Date</span>
+                    <strong>{{ current_semester["end_date"] }}</strong>
+                </div>
+            </div>
+        {% else %}
+            <p class="admin-empty">No current semester is configured.</p>
+        {% endif %}
+    </section>
+
+
+    <section class="admin-section">
+        <div class="admin-section-heading">
+            <div>
+                <p class="admin-eyebrow">SYSTEM OVERVIEW</p>
+                <h2>Account Statistics</h2>
+            </div>
+        </div>
+
+        <div class="admin-stat-grid">
+            <article class="admin-stat-card">
+                <span>Total Accounts</span>
+                <strong>{{ stats.total_users }}</strong>
+                <small>{{ stats.active_users }} active accounts</small>
+            </article>
+            <article class="admin-stat-card">
+                <span>Students</span>
+                <strong>{{ stats.students }}</strong>
+                <small>Student accounts</small>
+            </article>
+            <article class="admin-stat-card">
+                <span>Teaching Assistants</span>
+                <strong>{{ stats.tas }}</strong>
+                <small>TA accounts</small>
+            </article>
+            <article class="admin-stat-card">
+                <span>Instructors</span>
+                <strong>{{ stats.instructors }}</strong>
+                <small>Instructor accounts</small>
+            </article>
+            <article class="admin-stat-card">
+                <span>Administrators</span>
+                <strong>{{ stats.admins }}</strong>
+                <small>Administrative accounts</small>
+            </article>
+        </div>
+    </section>
+
+
+    <section class="admin-section">
+        <div class="admin-section-heading">
+            <div>
+                <p class="admin-eyebrow">ACADEMIC STRUCTURE</p>
+                <h2>University Overview</h2>
+            </div>
+        </div>
+
+        <div class="admin-stat-grid">
+            <article class="admin-stat-card">
+                <span>Faculties</span>
+                <strong>{{ stats.faculties }}</strong>
+            </article>
+            <article class="admin-stat-card">
+                <span>Departments</span>
+                <strong>{{ stats.departments }}</strong>
+            </article>
+            <article class="admin-stat-card">
+                <span>Majors</span>
+                <strong>{{ stats.majors }}</strong>
+            </article>
+            <article class="admin-stat-card">
+                <span>Active Courses</span>
+                <strong>{{ stats.courses }}</strong>
+            </article>
+            <article class="admin-stat-card">
+                <span>Active Sections</span>
+                <strong>{{ stats.sections }}</strong>
+            </article>
+            <article class="admin-stat-card">
+                <span>Active Rooms</span>
+                <strong>{{ stats.rooms }}</strong>
+            </article>
+        </div>
+    </section>
+
+
+    <section class="admin-section">
+        <div class="admin-section-heading">
+            <div>
+                <p class="admin-eyebrow">TEACHING STAFF</p>
+                <h2>Section Assignments</h2>
+            </div>
+        </div>
+
+        <div class="admin-stat-grid">
+            <article class="admin-stat-card admin-highlight-card">
+                <span>Total Staff Assignments</span>
+                <strong>{{ stats.staff_assignments }}</strong>
+                <small>Assignments recorded in the university database</small>
+            </article>
+        </div>
+    </section>
+
+
+    <section class="admin-section">
+        <div class="admin-section-heading">
+            <div>
+                <p class="admin-eyebrow">ACADEMIC HISTORY</p>
+                <h2>Completed Course Attempts</h2>
+            </div>
+        </div>
+
+        <div class="admin-stat-grid">
+            <article class="admin-stat-card admin-highlight-card">
+                <span>Recorded Completion Attempts</span>
+                <strong>{{ stats.completed_course_records }}</strong>
+                <small>Passed and failed attempts in the demo academic records</small>
+            </article>
+        </div>
+    </section>
+
+
+    <section class="admin-section">
+        <div class="admin-section-heading">
+            <div>
+                <p class="admin-eyebrow">ACCOUNT ACTIVITY</p>
+                <h2>Recently Registered Accounts</h2>
+            </div>
+        </div>
+
+        {% if recent_users %}
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in recent_users %}
+                            <tr>
+                                <td>#{{ user["user_id"] }}</td>
+                                <td><strong>{{ user["full_name"] }}</strong></td>
+                                <td>{{ user["email"] }}</td>
+                                <td>
+                                    <span class="admin-role-badge role-{{ user['role']|lower }}">
+                                        {{ user["role"] }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if user["is_active"] %}
+                                        <span class="admin-status active">Active</span>
+                                    {% else %}
+                                        <span class="admin-status inactive">Inactive</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="admin-empty">No user accounts found.</p>
+        {% endif %}
+    </section>
+
+
+    <p class="admin-demo-note">
+        UniPlan Demonstration Environment — Data shown here belongs
+        to the fictional university dataset and does not represent
+        official university records.
+    </p>
+
+</div>
+
+{% endblock %}

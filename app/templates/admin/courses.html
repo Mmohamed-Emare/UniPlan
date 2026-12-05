@@ -1,0 +1,513 @@
+{% extends "base.html" %}
+
+{% block title %}UniPlan | Course Catalogue Management{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/admin_courses.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-courses-page">
+
+    <header class="catalog-header">
+        <div>
+            <p class="catalog-eyebrow">ADMINISTRATION</p>
+            <h1>Course Catalogue Management</h1>
+            <p>
+                Maintain the simulated academic course catalogue.
+                Changes here do not modify official university records.
+            </p>
+        </div>
+
+        <div class="catalog-header-actions">
+
+            <a
+                href="{{ url_for('admin.dashboard') }}"
+                class="catalog-back-link"
+            >
+                ← Admin Dashboard
+            </a>
+
+            <a
+                href="{{ url_for('admin.semesters') }}"
+                class="catalog-back-link"
+            >
+                Manage Semesters
+            </a>
+
+        </div>
+    </header>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="catalog-flashes">
+                {% for category, message in messages %}
+                    <div class="catalog-flash {{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    <section class="catalog-stats">
+        <article>
+            <span>Total Courses</span>
+            <strong>{{ total_courses }}</strong>
+        </article>
+
+        <article>
+            <span>Active Courses</span>
+            <strong>{{ active_courses }}</strong>
+        </article>
+
+        <article>
+            <span>Inactive Courses</span>
+            <strong>{{ inactive_courses }}</strong>
+        </article>
+    </section>
+
+
+    {% if editing_course %}
+    <section class="catalog-panel edit-course-panel">
+
+        <div class="catalog-panel-heading">
+            <div>
+                <p class="catalog-eyebrow">EDIT EXISTING RECORD</p>
+                <h2>Edit Course</h2>
+                <p>
+                    Update the selected course without deleting its
+                    existing sections or academic relationships.
+                </p>
+            </div>
+
+            <a
+                href="{{ url_for('admin.course_catalog') }}"
+                class="catalog-secondary-button"
+            >
+                Cancel
+            </a>
+        </div>
+
+
+        <form
+            method="POST"
+            action="{{ url_for('admin.update_course', course_id=editing_course['course_id']) }}"
+            class="catalog-form"
+        >
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="catalog-form-grid">
+
+                <div class="catalog-field">
+                    <label for="edit_course_code">Course Code</label>
+                    <input
+                        type="text"
+                        id="edit_course_code"
+                        name="course_code"
+                        maxlength="40"
+                        value="{{ editing_course['course_code'] }}"
+                        required
+                    >
+                </div>
+
+                <div class="catalog-field">
+                    <label for="edit_title">Course Title</label>
+                    <input
+                        type="text"
+                        id="edit_title"
+                        name="title"
+                        maxlength="200"
+                        value="{{ editing_course['title'] }}"
+                        required
+                    >
+                </div>
+
+                <div class="catalog-field">
+                    <label for="edit_credits">Credits</label>
+                    <input
+                        type="number"
+                        id="edit_credits"
+                        name="credits"
+                        min="1"
+                        value="{{ editing_course['credits'] }}"
+                        required
+                    >
+                </div>
+
+                <div class="catalog-field">
+                    <label for="edit_department_choice">Department</label>
+
+                    <select
+                        id="edit_department_choice"
+                        name="department_choice"
+                        required
+                    >
+                        <option value="">Select a department</option>
+
+                        {% for department in departments %}
+                            {% if department['is_active'] or editing_course['department_id'] == department['department_id'] %}
+                                <option
+                                    value="D:{{ department['department_id'] }}"
+                                    {% if editing_course['department_choice'] == 'D:' ~ department['department_id'] %}selected{% endif %}
+                                >
+                                    {{ department['department_name'] }}
+                                    {% if not department['is_active'] %}(Inactive){% endif %}
+                                </option>
+                            {% endif %}
+                        {% endfor %}
+
+                        <option
+                            value="S:Faculty Requirements"
+                            {% if editing_course['department_choice'] == 'S:Faculty Requirements' %}selected{% endif %}
+                        >
+                            Faculty Requirements
+                        </option>
+
+                        <option
+                            value="S:University Requirements"
+                            {% if editing_course['department_choice'] == 'S:University Requirements' %}selected{% endif %}
+                        >
+                            University Requirements
+                        </option>
+
+                        {% if editing_course['department_choice'].startswith('L:') %}
+                            <option
+                                value="{{ editing_course['department_choice'] }}"
+                                selected
+                            >
+                                Preserve existing department label:
+                                {{ editing_course['department'] }}
+                            </option>
+                        {% endif %}
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="catalog-primary-button">
+                Save Course Changes
+            </button>
+
+        </form>
+    </section>
+    {% endif %}
+
+
+    <section class="catalog-panel">
+
+        <div class="catalog-panel-heading">
+            <div>
+                <p class="catalog-eyebrow">NEW ACADEMIC RECORD</p>
+                <h2>Create Course</h2>
+                <p>
+                    Add a course to the simulated university catalogue.
+                </p>
+            </div>
+        </div>
+
+
+        <form
+            method="POST"
+            action="{{ url_for('admin.create_course') }}"
+            class="catalog-form"
+        >
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="catalog-form-grid">
+
+                <div class="catalog-field">
+                    <label for="course_code">Course Code</label>
+                    <input
+                        type="text"
+                        id="course_code"
+                        name="course_code"
+                        placeholder="Example: CSAI 301"
+                        maxlength="40"
+                        required
+                    >
+                </div>
+
+                <div class="catalog-field">
+                    <label for="title">Course Title</label>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        placeholder="Enter course title"
+                        maxlength="200"
+                        required
+                    >
+                </div>
+
+                <div class="catalog-field">
+                    <label for="credits">Credits</label>
+                    <input
+                        type="number"
+                        id="credits"
+                        name="credits"
+                        min="1"
+                        placeholder="3"
+                        required
+                    >
+                </div>
+
+                <div class="catalog-field">
+                    <label for="department_choice">Department</label>
+
+                    <select
+                        id="department_choice"
+                        name="department_choice"
+                        required
+                    >
+                        <option value="">Select a department</option>
+
+                        {% for department in departments %}
+                            {% if department['is_active'] %}
+                                <option value="D:{{ department['department_id'] }}">
+                                    {{ department['department_name'] }}
+                                </option>
+                            {% endif %}
+                        {% endfor %}
+
+                        <option value="S:Faculty Requirements">
+                            Faculty Requirements
+                        </option>
+
+                        <option value="S:University Requirements">
+                            University Requirements
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="catalog-primary-button">
+                Create Course
+            </button>
+
+        </form>
+    </section>
+
+
+    <section class="catalog-panel">
+
+        <div class="catalog-panel-heading">
+            <div>
+                <p class="catalog-eyebrow">EXISTING RECORDS</p>
+                <h2>Course Catalogue</h2>
+                <p>
+                    Showing {{ courses|length }} of {{ filtered_count }} matching courses.
+                </p>
+            </div>
+        </div>
+
+
+        <form
+            method="GET"
+            action="{{ url_for('admin.course_catalog') }}"
+            class="catalog-filter-form"
+        >
+            <div class="catalog-field">
+                <label for="catalog_search">Search</label>
+                <input
+                    type="search"
+                    id="catalog_search"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Course code, title, or department"
+                >
+            </div>
+
+            <div class="catalog-field">
+                <label for="catalog_status">Status</label>
+                <select id="catalog_status" name="status">
+                    <option value="ALL" {% if status_filter == 'ALL' %}selected{% endif %}>
+                        All Courses
+                    </option>
+                    <option value="ACTIVE" {% if status_filter == 'ACTIVE' %}selected{% endif %}>
+                        Active
+                    </option>
+                    <option value="INACTIVE" {% if status_filter == 'INACTIVE' %}selected{% endif %}>
+                        Inactive
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit" class="catalog-primary-button">
+                Apply Filters
+            </button>
+
+            <a
+                href="{{ url_for('admin.course_catalog') }}"
+                class="catalog-secondary-button"
+            >
+                Reset
+            </a>
+        </form>
+
+
+        <div class="catalog-table-wrapper">
+            <table class="catalog-table">
+
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Title</th>
+                        <th>Credits</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for course in courses %}
+                        <tr>
+                            <td><strong>{{ course['course_code'] }}</strong></td>
+                            <td>{{ course['title'] }}</td>
+                            <td>{{ course['credits'] }}</td>
+                            <td>{{ course['department_display'] }}</td>
+
+                            <td>
+                                {% if course['is_active'] %}
+                                    <span class="catalog-status active">Active</span>
+                                {% else %}
+                                    <span class="catalog-status inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="catalog-actions">
+
+                                    <a
+                                        href="{{ url_for(
+                                            'admin.course_offerings',
+                                            course_id=course['course_id']
+                                        ) }}"
+                                        class="catalog-action-link"
+                                    >
+                                        Offerings
+                                    </a>
+
+                                    <a
+                                        href="{{ url_for(
+                                            'admin.course_components',
+                                            course_id=course['course_id']
+                                        ) }}"
+                                        class="catalog-action-link"
+                                    >
+                                        Components
+                                    </a>
+
+                                    <a
+                                        href="{{ url_for(
+                                            'admin.course_prerequisites',
+                                            course_id=course['course_id']
+                                        ) }}"
+                                        class="catalog-action-link"
+                                    >
+                                        Prerequisites
+                                    </a>
+
+                                    <a
+                                        href="{{ url_for(
+                                            'admin.course_catalog',
+                                            edit_id=course['course_id'],
+                                            q=search_query,
+                                            status=status_filter,
+                                            page=page
+                                        ) }}"
+                                        class="catalog-action-link"
+                                    >
+                                        Edit
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'admin.toggle_course_status',
+                                            course_id=course['course_id']
+                                        ) }}"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="catalog-status-button"
+                                        >
+                                            {% if course['is_active'] %}
+                                                Deactivate
+                                            {% else %}
+                                                Activate
+                                            {% endif %}
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="catalog-empty">
+                                No courses match the selected filters.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+
+        {% if total_pages > 1 %}
+            <nav class="catalog-pagination" aria-label="Course pages">
+
+                {% if page > 1 %}
+                    <a href="{{ url_for(
+                        'admin.course_catalog',
+                        q=search_query,
+                        status=status_filter,
+                        page=page - 1
+                    ) }}">← Previous</a>
+                {% endif %}
+
+                <span>Page {{ page }} of {{ total_pages }}</span>
+
+                {% if page < total_pages %}
+                    <a href="{{ url_for(
+                        'admin.course_catalog',
+                        q=search_query,
+                        status=status_filter,
+                        page=page + 1
+                    ) }}">Next →</a>
+                {% endif %}
+
+            </nav>
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

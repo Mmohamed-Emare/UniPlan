@@ -1,0 +1,38 @@
+
+:root {
+    /* EMARA University Brand */
+    --primary: #634027;
+    --primary-dark: #352014;
+    --primary-light: #80552f;
+
+    --gold: #ae8148;
+    --gold-light: #c8a574;
+    --gold-pale: #ead9bd;
+
+    /* Warm neutral palette */
+    --dark: #352014;
+    --text: #382719;
+    --muted: #827465;
+    --background: #f5f0e7;
+    --surface: #fffdf9;
+    --surface-alt: #eee5d8;
+    --white: #ffffff;
+
+    /* Borders and effects */
+    --border: #e2d5c3;
+    --shadow: 0 8px 28px rgba(53, 32, 20, 0.09);
+    --shadow-hover: 0 14px 35px rgba(53, 32, 20, 0.14);
+
+    /* Typography */
+    --font-family: Arial, Helvetica, sans-serif;
+    --font-display: Georgia, "Times New Roman", serif;
+
+    /* Layout */
+    --container-width: 1200px;
+    --border-radius: 12px;
+    --border-radius-lg: 18px;
+
+    /* Decorative */
+    --brand-gradient: linear-gradient(135deg, #352014, #634027);
+    --gold-gradient: linear-gradient(135deg, #ae8148, #d4b27e);
+}

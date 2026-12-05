@@ -1,0 +1,567 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard | EMARA University
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- Welcome Hero -->
+    <section class="dashboard-hero" id="overview">
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <div class="hero-eyebrow">
+                <span class="eyebrow-line"></span>
+                EMARA UNIVERSITY
+            </div>
+
+            <p class="hero-greeting">WELCOME TO YOUR ACADEMIC PORTAL</p>
+
+            <h1>
+                Welcome,
+                <span>{{ full_name }}</span>
+            </h1>
+
+            <p class="hero-description">
+                Your academic journey, organized in one place.
+                Explore your university workspace and manage your
+                academic experience with UniPlan.
+            </p>
+
+            <div class="hero-user-info">
+                <div class="user-role">
+                    <span class="role-label">ACCOUNT ROLE</span>
+                    <span class="role-value">{{ role }}</span>
+                </div>
+
+                <div class="hero-divider"></div>
+
+                <div class="user-status">
+                    <span class="status-dot"></span>
+                    <span>Successfully signed in</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-decoration" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </section>
+
+
+    <!-- Student Profile -->
+    <section class="data-section profile-section">
+        <div class="section-heading">
+            <div>
+                <p class="section-eyebrow">YOUR ACADEMIC IDENTITY</p>
+                <h2>Student Profile</h2>
+                <p class="section-description">
+                    Your registered university information.
+                </p>
+            </div>
+        </div>
+
+        {% if student_profile.student_number %}
+            <div class="profile-grid">
+                <article class="profile-item">
+                    <span class="profile-label">FULL NAME</span>
+                    <strong>{{ student_profile.full_name }}</strong>
+                </article>
+
+                <article class="profile-item">
+                    <span class="profile-label">STUDENT NUMBER</span>
+                    <strong>{{ student_profile.student_number }}</strong>
+                </article>
+
+                <article class="profile-item">
+                    <span class="profile-label">ACADEMIC PROGRAM</span>
+                    <strong>{{ student_profile.program }}</strong>
+                </article>
+
+                <article class="profile-item">
+                    <span class="profile-label">ACADEMIC LEVEL</span>
+                    <strong>{{ student_profile.academic_level }}</strong>
+                </article>
+            </div>
+        {% else %}
+            <div class="dashboard-empty">
+                <span class="empty-symbol">✧</span>
+                <h3>Student profile unavailable</h3>
+                <p>
+                    No student profile is associated with this account yet.
+                </p>
+            </div>
+        {% endif %}
+    </section>
+
+
+    <!-- Academic Overview -->
+    <section class="data-section">
+        <div class="section-heading">
+            <div>
+                <p class="section-eyebrow">YOUR ACADEMIC OVERVIEW</p>
+                <h2>At a Glance</h2>
+                <p class="section-description">
+                    A live overview based on your saved academic records.
+                </p>
+            </div>
+
+            {% if current_semester %}
+                <div class="semester-label">
+                    <span class="semester-label-caption">CURRENT SEMESTER</span>
+                    <strong>{{ current_semester.name }}</strong>
+                </div>
+            {% else %}
+                <div class="semester-label">
+                    <span class="semester-label-caption">CURRENT SEMESTER</span>
+                    <strong>Not configured</strong>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="stats-grid">
+
+            <article class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-icon">✦</span>
+                    <span class="stat-caption">COURSE PLAN</span>
+                </div>
+                <strong class="stat-value">
+                    {{ dashboard_stats.course_count }}
+                </strong>
+                <span class="stat-description">
+                    Courses in My Plan
+                </span>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-icon">◈</span>
+                    <span class="stat-caption">ACADEMIC PERFORMANCE</span>
+                </div>
+                <strong class="stat-value">
+                    {% if dashboard_stats.gpa is not none %}
+                        {{ "%.2f"|format(dashboard_stats.gpa) }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </strong>
+                <span class="stat-description">
+                    {% if dashboard_stats.gpa is not none %}
+                        Calculated from recorded GPA entries
+                    {% else %}
+                        No GPA records available yet
+                    {% endif %}
+                </span>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-icon">⌑</span>
+                    <span class="stat-caption">PERSONAL TASKS</span>
+                </div>
+                <strong class="stat-value">
+                    {{ dashboard_stats.pending_tasks }}
+                </strong>
+                <span class="stat-description">
+                    Pending tasks
+                </span>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-icon">✧</span>
+                    <span class="stat-caption">ASSIGNMENTS</span>
+                </div>
+                <strong class="stat-value">
+                    {{ dashboard_stats.upcoming_assignments }}
+                </strong>
+                <span class="stat-description">
+                    Upcoming assignments in My Plan
+                </span>
+            </article>
+
+        </div>
+    </section>
+
+
+    <!-- Academic Workspace -->
+    <section class="workspace-section" id="workspace">
+
+        <div class="section-heading">
+            <div>
+                <p class="section-eyebrow">YOUR UNIVERSITY EXPERIENCE</p>
+                <h2>Academic Workspace</h2>
+                <p class="section-description">
+                    Your central space for academic planning and university activities.
+                </p>
+            </div>
+
+            <div class="section-ornament" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <div class="workspace-grid">
+
+            <article class="workspace-card">
+                <div class="card-number">01</div>
+                <div class="card-icon">✦</div>
+                <h3>Course Management</h3>
+                <p>
+                    Explore academic courses and organize your course selections.
+                </p>
+                <span class="module-status">Workspace module</span>
+            </article>
+
+            <article class="workspace-card">
+                <div class="card-number">02</div>
+                <div class="card-icon">◈</div>
+                <h3>Smart Schedule</h3>
+                <p>
+                    Your academic timetable and study schedule in one organized space.
+                </p>
+                <span class="module-status">Workspace module</span>
+            </article>
+
+            <article class="workspace-card">
+                <div class="card-number">03</div>
+                <div class="card-icon">⌑</div>
+                <h3>GPA Calculator</h3>
+                <p>
+                    A dedicated space for tracking and calculating academic performance.
+                </p>
+                <span class="module-status">Workspace module</span>
+
+                <a
+                    href="{{ url_for('gpa.calculator') }}"
+                    class="workspace-module-link"
+                >
+                    Open GPA Calculator →
+                </a>
+            </article>
+
+            <article class="workspace-card">
+                <div class="card-number">04</div>
+                <div class="card-icon">✧</div>
+                <h3>AI Study Lab</h3>
+                <p>
+                    Your AI-assisted space for learning and study support.
+                </p>
+                <span class="module-status">Workspace module</span>
+            </article>
+
+        </div>
+
+        <!-- Courses in My Plan -->
+        <div class="activity-grid">
+            <article class="activity-panel">
+                <div class="activity-panel-heading">
+                    <div>
+                        <h3>
+                            {% if active_timetable %}
+                                Courses in Active Timetable
+                            {% else %}
+                                Courses in My Plan
+                            {% endif %}
+                        </h3>
+                        <p>
+                            Your selected courses for
+                            {% if current_semester %}
+                                {{ current_semester.name }}
+                            {% else %}
+                                the current semester
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <span class="activity-count">
+                        {{ courses|length }} selected
+                    </span>
+                </div>
+
+                {% if courses %}
+                    <div class="activity-list">
+                        {% for course in courses %}
+                            <div class="activity-item">
+                                <div class="activity-item-main">
+                                    <strong>
+                                        {{ course.course_code }} — {{ course.title }}
+                                    </strong>
+                                    <span>
+                                        Sections {{ course.section_codes or "—" }}
+                                        · {{ course.credits }} credits
+                                    </span>
+                                </div>
+
+                                <span class="item-status">
+                                    {% if active_timetable %}
+                                        In Active Timetable
+                                    {% else %}
+                                        In My Plan
+                                    {% endif %}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="dashboard-empty compact-empty">
+                        <span class="empty-symbol">✧</span>
+                        <h3>Your course plan is empty</h3>
+                        <p>
+                            Explore the Course Catalog and add sections to My Plan.
+                            Your selected courses will appear here.
+                        </p>
+                        <a href="{{ url_for('courses.catalog') }}">
+                            Explore Course Catalog
+                        </a>
+                    </div>
+                {% endif %}
+            </article>
+        </div>
+
+        <p class="section-description">
+            My Plan is an academic planning feature and does not represent
+            official university course registration.
+        </p>
+
+    </section>
+
+
+    <!-- Tasks and Assignments -->
+    <section class="data-section">
+        <div class="section-heading">
+            <div>
+                <p class="section-eyebrow">STAY ON TRACK</p>
+                <h2>Tasks & Assignments</h2>
+                <p class="section-description">
+                    Keep an eye on your personal tasks and course deadlines.
+                </p>
+            </div>
+        </div>
+
+        <div class="activity-grid">
+
+            <!-- Personal Tasks -->
+            <article class="activity-panel">
+                <div class="activity-panel-heading">
+                    <div>
+                        <h3>Personal Tasks</h3>
+                        <p>Your recently created tasks</p>
+
+                        <a
+                            href="{{ url_for('tasks.index') }}"
+                            class="workspace-module-link"
+                        >
+                            Manage Personal Tasks →
+                        </a>
+                    </div>
+
+                    <span class="activity-count">
+                        {{ task_counts.total }} total
+                    </span>
+                </div>
+
+                {% if recent_tasks %}
+                    <div class="activity-list">
+                        {% for task in recent_tasks %}
+                            <div class="activity-item">
+                                <div class="activity-item-main">
+                                    <strong>{{ task.title }}</strong>
+                                    <span>
+                                        {{ task.priority }} priority
+                                        {% if task.due_at %}
+                                            · Due {{ task.due_at }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                                <span class="item-status">
+                                    {{ task.status }}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="dashboard-empty compact-empty">
+                        <span class="empty-symbol">✧</span>
+                        <h3>No personal tasks yet</h3>
+                        <p>
+                            Your tasks will appear here when you create them.
+                        </p>
+                    </div>
+                {% endif %}
+            </article>
+
+
+            <!-- Upcoming Assignments -->
+            <article class="activity-panel">
+                <div class="activity-panel-heading">
+                    <div>
+                        <h3>Upcoming Assignments</h3>
+                        <p>Assignments from your courses in My Plan</p>
+                    </div>
+                    <span class="activity-count">
+                        {{ upcoming_assignments|length }} shown
+                    </span>
+                </div>
+
+                {% if upcoming_assignments %}
+                    <div class="activity-list">
+                        {% for assignment in upcoming_assignments %}
+                            <div class="activity-item">
+                                <div class="activity-item-main">
+                                    <strong>{{ assignment.title }}</strong>
+
+                                    <span>
+                                        {{ assignment.course_code }}
+                                        · Due {{ assignment.due_at }}
+                                    </span>
+
+                                    <a
+                                        href="/assignments/{{ assignment.assignment_id }}"
+                                        class="workspace-module-link"
+                                    >
+                                        View & Submit Assignment →
+                                    </a>
+                                </div>
+
+                                <span class="item-status">
+                                    Assignment
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="dashboard-empty compact-empty">
+                        <span class="empty-symbol">✧</span>
+                        <h3>No assignments to display</h3>
+                        <p>
+                            Assignments for your courses in My Plan will appear here.
+                        </p>
+                    </div>
+                {% endif %}
+            </article>
+
+        </div>
+    </section>
+
+
+    <!-- Weekly Schedule -->
+    <section class="data-section">
+        <div class="section-heading">
+            <div>
+                <p class="section-eyebrow">YOUR WEEK AT A GLANCE</p>
+                <h2>Weekly Schedule</h2>
+                <p class="section-description">
+                    Meeting times for the sections in your My Plan.
+                </p>
+            </div>
+        </div>
+
+        {% if weekly_schedule %}
+            <div class="schedule-table-wrapper">
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Day</th>
+                            <th>Time</th>
+                            <th>Location</th>
+                            <th>Section</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for meeting in weekly_schedule %}
+                            <tr>
+                                <td>
+                                    <strong>{{ meeting.course_code }}</strong>
+                                    <span class="table-secondary">
+                                        {{ meeting.course_title }}
+                                    </span>
+                                </td>
+                                <td>{{ meeting.day_of_week }}</td>
+                                <td>
+                                    {{ meeting.start_time }}
+                                    – {{ meeting.end_time }}
+                                </td>
+                                <td>{{ meeting.location or "Not specified" }}</td>
+                                <td>
+                                    {{ meeting.section_code }}
+                                    {% if meeting.component_type %}
+                                        <span class="table-secondary">
+                                            {{ meeting.component_type }}
+                                            {% if meeting.component_code %}
+                                                · {{ meeting.component_code }}
+                                            {% endif %}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="dashboard-empty">
+                <span class="empty-symbol">◈</span>
+                <h3>Your weekly schedule is waiting</h3>
+                <p>
+                    {% if active_timetable %}
+                        The selected timetable has no meeting records to display.
+                    {% else %}
+                        No meetings are available yet. Add course sections to My Plan
+                        from the Course Catalog, and their meeting times will appear here.
+                    {% endif %}
+                </p>
+            </div>
+        {% endif %}
+    </section>
+
+
+    <!-- University Identity -->
+    <section class="university-note" id="university">
+        <div class="university-note-mark">E</div>
+
+        <div class="university-note-content">
+            <p class="section-eyebrow">THE EMARA EXPERIENCE</p>
+            <h2>Knowledge. Tradition. Innovation.</h2>
+            <p>
+                A unified academic environment designed to bring your
+                university experience together.
+            </p>
+        </div>
+    </section>
+
+
+    <!-- Account Actions -->
+    <section class="dashboard-actions">
+        <div class="account-caption">
+            <span class="status-dot"></span>
+            You are currently signed in as {{ full_name }}
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button type="submit" class="logout-button">
+                <span>Sign Out</span>
+                <span aria-hidden="true">→</span>
+            </button>
+        </form>
+    </section>
+
+</div>
+
+{% endblock %}

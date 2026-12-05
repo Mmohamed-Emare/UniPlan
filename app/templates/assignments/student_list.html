@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}My Assignments | EMARA University{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/assignments.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="assignment-page">
+
+    <section class="assignment-hero">
+        <p class="assignment-eyebrow">STUDENT WORKSPACE</p>
+        <h1>My Assignments</h1>
+        <p>Review your coursework, track deadlines, and submit your work.</p>
+    </section>
+
+    <div class="assignment-toolbar">
+        <div>
+            <h2>Coursework</h2>
+            <p>Assignments associated with your saved course plan.</p>
+        </div>
+        <a class="assignment-secondary-button" href="{{ url_for('auth.dashboard') }}">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if assignments %}
+        <div class="assignment-list">
+
+            {% for assignment in assignments %}
+            <article class="assignment-card">
+
+                <div class="assignment-card-main">
+                    <span class="assignment-course-code">
+                        {{ assignment.course_code }}
+                    </span>
+
+                    <h3>{{ assignment.title }}</h3>
+
+                    <p class="assignment-course-title">
+                        {{ assignment.course_title }}
+                    </p>
+
+                    {% if assignment.description %}
+                    <p class="assignment-description">
+                        {{ assignment.description }}
+                    </p>
+                    {% endif %}
+
+                    <div class="assignment-meta">
+                        <span>{{ assignment.semester_name }}</span>
+                        <span>Due: {{ assignment.due_at }}</span>
+                        <span>
+                            {{ assignment.max_file_size_mb }} MB maximum
+                        </span>
+                    </div>
+                </div>
+
+                <div class="assignment-card-side">
+
+                    {% if assignment.latest_version %}
+                        <span class="assignment-status submitted">
+                            {{ assignment.submission_count }} submission(s)
+                        </span>
+                        <p>Latest version: {{ assignment.latest_version }}</p>
+                    {% else %}
+                        <span class="assignment-status pending">
+                            Not submitted
+                        </span>
+                    {% endif %}
+
+                    <a
+                        class="assignment-primary-button"
+                        href="{{ url_for(
+                            'assignments.student_assignment_detail',
+                            assignment_id=assignment.assignment_id
+                        ) }}"
+                    >
+                        Open Assignment
+                    </a>
+                </div>
+
+            </article>
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <div class="assignment-empty">
+            <div class="assignment-empty-symbol">✦</div>
+            <h2>No assignments available</h2>
+            <p>
+                Assignments for courses in your saved plan will appear here.
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,87 +1,104 @@
 # UniPlan
-### Intelligent Academic Planning and Student Productivity Platform
+### Smart University Planner with AI Study Lab
 
-**Course:** CSAI 203 – Software Engineering  
-**Institution:** Zewail City of Science and Technology  
-**Project Type:** Individual Project  
-**Current Deliverable:** Phase 3 – Software Design
+**Course:** CSAI 203 – Introduction to Software Engineering
+**Student :** Mohamed Khaled Mahboob Emera
+**Current phase:** Phase 4 – Core Functionality Prototype
+**Technology:** Python, Flask, SQLite, HTML, CSS , Jinja
 
 ---
 
-## 1. Project Overview
+## 1. Project overview
 
-UniPlan is an academic planning and student productivity platform designed to help students organize their academic activities, plan course schedules, monitor GPA, and manage their personal study routines.
+UniPlan is a web application prototype for academic planning and student productivity. It supports selected course-planning workflows, timetable generation, assignment handling, personal academic tasks, and GPA calculations.
 
-The project aims to bring essential academic planning and productivity features together in one organized platform.
+The application uses simulated university records. It does not connect to a live university student-information system or learning-management system, and it does not change official student records.
 
-## 2. Main Modules
+## 2. Phase 4 implemented scope
 
-- **Identity and Access Management:** User accounts, authentication, and role-based access.
-- **Academic Catalogue and GPA:** Academic course information and GPA calculation.
-- **Course Planning and Timetable:** Course selection, prerequisite validation, conflict detection, and timetable planning.
-- **Study Planning and Productivity:** Personal study planning, goals, routines, and progress tracking.
-- **AI Study Lab:** An optional, provider-neutral module for study assistance using user-provided learning materials.
+The current prototype implements the following ten core requirements from the project SRS:
 
-## 3. Technology Stack
-
-| Layer | Technology |
+| Requirement | Implemented functionality |
 |---|---|
-| Frontend | HTML, CSS, JavaScript |
-| Backend | Python, Flask, Jinja |
+| FR-02 | Authentication and role-based access |
+| FR-04 | Mock course catalogue management |
+| FR-05 | Personal course selection |
+| FR-06 | Prerequisite and section-capacity validation |
+| FR-07 | Timetable option generation |
+| FR-08 | Schedule Lab comparison and selection |
+| FR-10 | Assignment brief management |
+| FR-11 | Student assignment information |
+| FR-12 | Final assignment submission and receipt |
+| FR-13 | Personal academic task tracking |
+
+**Additional capability:** GPA Calculator (FR-21), covering numeric and letter-grade entry, grade-point conversion, semester GPA, cumulative GPA, and GPA-entry management.
+
+
+## 3. Technology and architecture
+
+| Area | Technology / approach |
+|---|---|
+| Backend | Python and Flask |
+| Frontend | HTML, CSS|
+| Templates | Jinja |
 | Database | SQLite |
-| Architecture | Modular Monolith, MVC |
-| Design Diagrams | diagrams.net (draw.io) |
+| Application organization | Flask Blueprints / modular monolith |
+| Design pattern | Model–View–Controller (MVC) |
+| Version control | Git and GitHub |
 
-## 4. Phase 3 Submission Contents
+The Flask application package is in `app/`. Route/controller modules are organized under `app/blueprints/`, the HTML views are under `app/templates/`, static assets are under `app/static/`, and the database schema and connection code are under `app/database/`.
 
-The complete Phase 3 submission package is available in:
+## 4. Repository structure
 
-`docs/phase-3/submission/UniPlan_Phase3_Submission/`
+```text
+UniPlan/
+├── app/                    # Flask application source package
+│   ├── blueprints/         # Admin, auth, courses, GPA, tasks, timetable, assignments
+│   ├── database/           # SQLite schema and connection management
+│   ├── static/             # CSS and image assets
+│   ├── templates/          # Jinja views
+│   ├── config.py
+│   ├── extensions.py
+│   └── __init__.py
+├── docs/
+│   ├── phase-2/            # SRS baseline
+│   └── phase-3/            # Design submission and supporting artifacts
+├── migrations/             # Database migration scripts
+├── scripts/                # Dataset, administration, and audit scripts
+├── tests/                  # Manual test plan
+├── deployment/             # Local setup guide
+├── run.py                  # Application entry point
+├── requirements.txt
+├── README_INSTALL.txt
+└── README.md
+```
 
-Main deliverables:
+## 5. Project documents and test instructions
 
-- [Design Document – PDF](docs/phase-3/submission/UniPlan_Phase3_Submission/UniPlan_Phase3_Design_Document.pdf)
-- [Design Document – DOCX](docs/phase-3/submission/UniPlan_Phase3_Submission/UniPlan_Phase3_Design_Document.docx)
-- [Submission README](docs/phase-3/submission/UniPlan_Phase3_Submission/README_Submission.txt)
+- [Phase 2 SRS – PDF](docs/phase-2/baseline/UniPlan_Phase2_SRS_Technology_Aligned_v1.2.pdf)
+- [Phase 2 SRS – editable DOCX](docs/phase-2/baseline/UniPlan_Phase2_SRS_Technology_Aligned_v1.2.docx)
+- [Phase 3 Design Document – PDF](docs/phase-3/submission/UniPlan_Phase3_Submission/UniPlan_Phase3_Design_Document.pdf)
+- [Phase 3 Design Document – editable DOCX](docs/phase-3/submission/UniPlan_Phase3_Submission/UniPlan_Phase3_Design_Document.docx)
+- [Phase 3 deliverables overview](docs/phase-3/README.md)
+- [Phase 4 manual test plan](tests/MANUAL_TEST_PLAN.md)
+- [Local deployment and setup guide](deployment/SETUP.md)
+- [Local installation notes](README_INSTALL.txt)
 
-The package also includes:
 
-- System architecture diagram.
-- Detailed UML class diagram.
-- Entity Relationship Diagram (ERD).
-- Seven sequence diagrams.
-- Database SQL schema and data dictionary.
-- UI wireframes and design previews.
-- Supporting design notes and reference documents.
+## 6. Local setup
 
-Open `.drawio` files using [diagrams.net](https://app.diagrams.net/).
+Use the instructions in [deployment/SETUP.md](deployment/SETUP.md) or [README_INSTALL.txt](README_INSTALL.txt).
 
-## 5. Architecture and Data Scope
+The application expects a prepared SQLite demonstration database at:
 
-UniPlan is designed as a modular monolithic application following the MVC architectural pattern.
+`app/database/uniplan_test.db`
 
-The design uses simulated academic data. It does not claim integration with Zewail City's live systems, modification of official student records, or actual course registration.
 
-The GPA calculator follows a generic 4.0-scale project convention; it should not be interpreted as an official university grading policy.
 
-## 6. Design Status and Limitations
+## 7. Limitations
 
-This repository contains the Phase 3 design deliverables. It does **not** represent a completed or deployed application.
-
-Some design items remain subject to confirmation:
-
-- Proposed H-08 entities require TA approval.
-- M-16 optional entities depend on confirmation of the approved project scope.
-- The AI Study Lab is optional; no live external AI provider integration is claimed.
-- The included SQLite validation log records 33 PASS results. The validator script is not included in the submission package.
-- No application runtime or performance results are claimed.
-
-The SRS v1.2 and Addendum v1.3 documents are included as reference material for design traceability, not as a resubmission of Phase 2.
-
-## 7. Project Purpose
-
-The purpose of this project is to apply software engineering principles to the analysis and design of a practical academic planning platform, producing structured requirements, architecture, UML models, database design, and interface wireframes.
-
----
-
-**UniPlan – CSAI 203 Software Engineering Project**
+- Academic records and course information are simulated.
+- The application is a local demonstration prototype.
+- The GPA scale is a project demonstration configuration, not an official university grading policy.
+- No live SIS/LMS integration or official enrollment action is provided.
+- AI Study Lab processing is not part of the demonstrated Phase 4 core scope.
