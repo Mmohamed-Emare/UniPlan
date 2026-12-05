@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}{{ assignment.title }} | UniPlan{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/assignments.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="assignment-page">
+
+    <section class="assignment-hero">
+        <p class="assignment-eyebrow">
+            {{ assignment.course_code }} · {{ assignment.semester_name }}
+        </p>
+        <h1>{{ assignment.title }}</h1>
+        <p>{{ assignment.course_title }}</p>
+    </section>
+
+    <a
+        class="assignment-secondary-button"
+        href="{{ url_for('assignments.student_assignments') }}"
+    >
+        Back to My Assignments
+    </a>
+
+    <section class="assignment-panel">
+        <h2>Assignment Instructions</h2>
+
+        {% if assignment.description %}
+            <p class="assignment-long-description">
+                {{ assignment.description }}
+            </p>
+        {% else %}
+            <p class="assignment-muted">
+                No additional instructions were provided.
+            </p>
+        {% endif %}
+
+        <div class="assignment-information-grid">
+            <div>
+                <span>DEADLINE</span>
+                <strong>{{ assignment.due_at }}</strong>
+            </div>
+            <div>
+                <span>ALLOWED FILE TYPES</span>
+                <strong>{{ assignment.allowed_extensions }}</strong>
+            </div>
+            <div>
+                <span>MAXIMUM FILE SIZE</span>
+                <strong>{{ assignment.max_file_size_mb }} MB</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="assignment-panel">
+        <h2>Submit Your Work</h2>
+
+        <p class="assignment-muted">
+            Every submission is saved as a separate version.
+            Previous versions remain in your submission history.
+        </p>
+
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+            action="{{ url_for(
+                'assignments.submit_assignment',
+                assignment_id=assignment.assignment_id
+            ) }}"
+            class="assignment-form"
+        >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="submission_file">Choose your submission file</label>
+
+            <input
+                type="file"
+                id="submission_file"
+                name="submission_file"
+                required
+            >
+
+            <button type="submit" class="assignment-primary-button">
+                Submit Assignment
+            </button>
+        </form>
+    </section>
+
+    <section class="assignment-panel">
+        <div class="assignment-toolbar">
+            <div>
+                <h2>Submission History</h2>
+                <p>Your saved versions and submission receipts.</p>
+            </div>
+        </div>
+
+        {% if submissions %}
+            <div class="submission-history">
+
+                {% for submission in submissions %}
+                <article class="submission-row">
+
+                    <div>
+                        <strong>
+                            Version {{ submission.version_number }}
+                        </strong>
+
+                        <p>{{ submission.original_file_name }}</p>
+
+                        <span>
+                            {{ submission.submitted_at }}
+                        </span>
+                    </div>
+
+                    <div class="submission-receipt">
+                        <span>RECEIPT</span>
+                        <strong>{{ submission.receipt_code }}</strong>
+                        <small>
+                            {{ "%.2f"|format(submission.file_size_bytes / 1048576) }} MB
+                        </small>
+                    </div>
+
+                </article>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <div class="assignment-empty compact">
+                <h3>No submissions yet</h3>
+                <p>Your first submission will appear here.</p>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

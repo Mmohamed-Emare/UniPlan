@@ -1,0 +1,330 @@
+
+.admin-dashboard {
+    width: min(100% - 48px, 1400px);
+    margin: 0 auto;
+    padding: 38px 0 60px;
+    color: #493725;
+}
+
+.admin-welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    padding: 38px;
+    margin-bottom: 32px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #493725, #765532);
+    color: #ffffff;
+    box-shadow: 0 12px 30px rgba(73, 55, 37, 0.12);
+}
+
+.admin-welcome h1 {
+    margin: 8px 0 12px;
+    font-size: clamp(27px, 4vw, 38px);
+    font-weight: 700;
+}
+
+.admin-welcome p {
+    max-width: 650px;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.82);
+    line-height: 1.7;
+}
+
+.admin-welcome .admin-eyebrow {
+    color: #e5cda5;
+}
+
+.admin-eyebrow {
+    margin: 0 0 8px;
+    color: #a17b4c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+}
+
+.admin-profile {
+    min-width: 190px;
+    padding: 19px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.admin-profile-label {
+    color: #e5cda5;
+    font-size: 10px;
+    letter-spacing: 1.3px;
+}
+
+.admin-profile strong {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.admin-role {
+    width: fit-content;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.15);
+    font-size: 11px;
+}
+
+.admin-section,
+.admin-semester {
+    margin-top: 32px;
+}
+
+.admin-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.admin-section-heading h2 {
+    margin: 0;
+    font-size: 21px;
+    color: #493725;
+}
+
+.admin-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.admin-stat-card {
+    min-height: 130px;
+    padding: 23px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 9px;
+    border: 1px solid #e9e1d5;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 5px 16px rgba(73, 55, 37, 0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 23px rgba(73, 55, 37, 0.08);
+}
+
+.admin-stat-card > span {
+    color: #75695b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-stat-card strong {
+    color: #493725;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.admin-stat-card small {
+    color: #918576;
+    font-size: 11px;
+}
+
+.admin-highlight-card {
+    border-left: 4px solid #a17b4c;
+}
+
+.admin-semester {
+    padding: 25px;
+    border: 1px solid #e9e1d5;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.semester-information {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    padding-top: 16px;
+}
+
+.semester-information > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.semester-information span {
+    color: #918576;
+    font-size: 11px;
+}
+
+.semester-information strong {
+    color: #493725;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.admin-table-container {
+    overflow-x: auto;
+    border: 1px solid #e9e1d5;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 16px 18px;
+    border-bottom: 1px solid #eee8df;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.admin-table th {
+    background: #f7f3ed;
+    color: #6c5943;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-table tbody tr:hover {
+    background: #fcfaf7;
+}
+
+.admin-role-badge,
+.admin-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.role-student {
+    background: #eaf1f8;
+    color: #345b80;
+}
+
+.role-ta {
+    background: #f2eee5;
+    color: #80663a;
+}
+
+.role-instructor {
+    background: #e8f2ea;
+    color: #416d4a;
+}
+
+.role-admin {
+    background: #eee8f4;
+    color: #65477e;
+}
+
+.admin-status.active {
+    background: #e8f2ea;
+    color: #416d4a;
+}
+
+.admin-status.inactive {
+    background: #f8e9e7;
+    color: #984f46;
+}
+
+.admin-empty {
+    padding: 22px;
+    border-radius: 9px;
+    background: #f7f3ed;
+    color: #75695b;
+    font-size: 13px;
+}
+
+.admin-demo-note {
+    margin-top: 35px;
+    padding: 16px 20px;
+    border: 1px solid #e9e1d5;
+    border-radius: 9px;
+    background: #f7f3ed;
+    color: #75695b;
+    font-size: 11px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+@media (min-width: 1200px) {
+    .admin-stat-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 850px) {
+    .admin-welcome {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-profile {
+        width: 100%;
+    }
+
+    .admin-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .semester-information {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .admin-dashboard {
+        width: min(100% - 28px, 1400px);
+        padding-top: 22px;
+    }
+
+    .admin-welcome {
+        padding: 25px 20px;
+    }
+
+    .admin-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .semester-information {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-semester {
+        padding: 20px;
+    }
+
+    .admin-section-heading h2 {
+        font-size: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-stat-card {
+        transition: none;
+    }
+
+    .admin-stat-card:hover {
+        transform: none;
+    }
+}

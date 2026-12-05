@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | EMARA University{% endblock %}
+{% block main_class %}site-main profile-page-main{% endblock %}
+
+{% block content %}
+<div class="profile-page-shell">
+    <header class="profile-page-header">
+        <p class="profile-page-eyebrow">ACCOUNT &amp; ACADEMIC IDENTITY</p>
+        <h1>My Profile</h1>
+        <p>Keep your personal and academic details up to date.</p>
+    </header>
+
+    {% if updated %}
+        <div class="profile-alert profile-alert-success" role="status">
+            Your profile has been updated successfully.
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div class="profile-alert profile-alert-error" role="alert">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <section class="profile-form-card" aria-labelledby="profileFormTitle">
+        <div class="profile-form-card-heading">
+            <div>
+                <p class="profile-page-eyebrow">STUDENT INFORMATION</p>
+                <h2 id="profileFormTitle">Personal details</h2>
+            </div>
+            <span class="profile-form-badge">STUDENT</span>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.profile') }}" class="profile-edit-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="profile-form-grid">
+                <div class="profile-form-field">
+                    <label for="full_name">Full name</label>
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        value="{{ form_values.full_name }}"
+                        maxlength="120"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="profile-form-field">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ form_values.email }}"
+                        maxlength="254"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="profile-form-field">
+                    <label for="student_number">Student number</label>
+                    <input
+                        type="text"
+                        id="student_number"
+                        value="{{ student_profile.student_number }}"
+                        readonly
+                        aria-describedby="studentNumberHelp"
+                    >
+                    <small id="studentNumberHelp">Your student number is an account identifier and cannot be changed here.</small>
+                </div>
+
+                <div class="profile-form-field">
+                    <label for="program">Academic program</label>
+                    <input
+                        type="text"
+                        id="program"
+                        name="program"
+                        value="{{ form_values.program }}"
+                        maxlength="120"
+                        required
+                    >
+                </div>
+
+                <div class="profile-form-field">
+                    <label for="academic_level">Academic level</label>
+                    <input
+                        type="number"
+                        id="academic_level"
+                        name="academic_level"
+                        value="{{ form_values.academic_level }}"
+                        min="1"
+                        step="1"
+                        required
+                    >
+                    <small>This updates your recorded academic level. Semester selection is managed separately.</small>
+                </div>
+            </div>
+
+            <div class="profile-form-actions">
+                <a class="profile-cancel-link" href="{{ url_for('auth.dashboard') }}">Back to Dashboard</a>
+                <button type="submit" class="profile-save-button">Save Changes</button>
+            </div>
+        </form>
+    </section>
+
+    <p class="profile-data-note">
+        Your profile information is used for your UniPlan account and personal academic workspace.
+        It does not update official university records.
+    </p>
+</div>
+{% endblock %}

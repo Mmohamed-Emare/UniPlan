@@ -1,0 +1,527 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Course Catalog | EMARA University
+{% endblock %}
+
+{% block body_class %}site-page catalog-page{% endblock %}
+
+{% block head_extra %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/courses.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="catalog-container">
+
+    <!-- Page Introduction -->
+    <section class="catalog-hero">
+
+        <div class="catalog-hero-content">
+
+            <span class="catalog-eyebrow">
+                ACADEMIC RESOURCES
+            </span>
+
+            <h1>Course Catalog</h1>
+
+            <p>
+                Explore academic courses, review available sections,
+                and discover the learning opportunities offered
+                at EMARA University.
+            </p>
+
+            {% if current_semester %}
+                <div class="catalog-semester">
+                    <span>Current Semester</span>
+                    <strong>{{ current_semester["name"] }}</strong>
+                </div>
+            {% else %}
+                <div class="catalog-semester">
+                    <span>Academic Status</span>
+                    <strong>No current semester configured</strong>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <div class="catalog-hero-decoration">
+            <span>EMARA</span>
+            <span>UNIVERSITY</span>
+        </div>
+
+    </section>
+
+
+    <!-- Demo Environment Notice -->
+    <div class="demo-notice" role="note">
+
+        <span class="demo-notice-icon" aria-hidden="true">
+            ⓘ
+        </span>
+
+        <div class="demo-notice-content">
+
+            <strong>Demo Environment</strong>
+
+            <p>
+                Course availability, section capacities, and enrollment
+                figures are simulated for demonstration purposes.
+                They do not represent actual university registrations.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Catalog Statistics -->
+    <section class="catalog-stats">
+
+        <article class="catalog-stat-card">
+
+            <span class="catalog-stat-label">
+                Listed Courses
+            </span>
+
+            <strong>{{ total_courses }}</strong>
+
+            <span class="catalog-stat-note">
+                Active academic courses
+            </span>
+
+        </article>
+
+
+        <article class="catalog-stat-card">
+
+            <span class="catalog-stat-label">
+                Available Sections
+            </span>
+
+            <strong>{{ available_sections }}</strong>
+
+            <span class="catalog-stat-note">
+                Sections with remaining demo capacity
+            </span>
+
+        </article>
+
+
+        <article class="catalog-stat-card">
+
+            <span class="catalog-stat-label">
+                Total Sections
+            </span>
+
+            <strong>{{ total_sections }}</strong>
+
+            <span class="catalog-stat-note">
+                Listed for this semester
+            </span>
+
+        </article>
+
+    </section>
+
+
+    <!-- Search and Filters -->
+    <section class="catalog-filter-section">
+
+        <div class="catalog-section-heading">
+
+            <div>
+
+                <span class="catalog-eyebrow">
+                    FIND YOUR COURSE
+                </span>
+
+                <h2>Explore the Catalog</h2>
+
+                <p>
+                    Search by course name, code, or department.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <form
+            method="GET"
+            action="{{ url_for('courses.catalog') }}"
+            class="catalog-filter-form"
+        >
+
+            <div class="catalog-search-field">
+
+                <label for="course-search">
+                    Search Courses
+                </label>
+
+                <input
+                    type="search"
+                    id="course-search"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="e.g. MATH 103 or Calculus"
+                >
+
+            </div>
+
+
+            <div class="catalog-department-field">
+
+                <label for="department-filter">
+                    Department
+                </label>
+
+                <select
+                    id="department-filter"
+                    name="department"
+                >
+
+                    <option value="">
+                        All Departments
+                    </option>
+
+                    {% for department in departments %}
+
+                        <option
+                            value="{{ department['department'] }}"
+                            {% if selected_department == department["department"] %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ department["department"] }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="catalog-filter-actions">
+
+                <button
+                    type="submit"
+                    class="catalog-search-button"
+                >
+                    Search
+                </button>
+
+                <a
+                    href="{{ url_for('courses.catalog') }}"
+                    class="catalog-reset-button"
+                >
+                    Reset
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- Course Results -->
+    <section class="catalog-results">
+
+        <div class="catalog-results-heading">
+
+            <div>
+
+                <span class="catalog-eyebrow">
+                    ACADEMIC DIRECTORY
+                </span>
+
+                <h2>Available Courses</h2>
+
+            </div>
+
+            <span class="catalog-results-count">
+                {{ total_courses }} course(s)
+            </span>
+
+        </div>
+
+
+        {% if courses %}
+
+            <div class="course-grid">
+
+                {% for course in courses %}
+
+                    <article class="course-card">
+
+                        <!-- Course Header -->
+                        <div class="course-card-top">
+
+                            <span class="course-code">
+                                {{ course["course_code"] }}
+                            </span>
+
+                            <span class="course-credits">
+                                {{ course["credits"] }} Credits
+                            </span>
+
+                        </div>
+
+
+                        <div class="course-card-body">
+
+                            <!-- Basic Information -->
+                            <h3>
+                                <a
+                                    href="{{ url_for(
+                                        'courses.course_details',
+                                        course_id=course['course_id']
+                                    ) }}"
+                                    class="course-title-link"
+                                >
+                                    {{ course["title"] }}
+                                </a>
+                            </h3>
+
+                            <p class="course-department">
+                                {{ course["department"] }}
+                            </p>
+
+                            <div class="course-card-divider"></div>
+
+
+                            <!-- Course Statistics -->
+                            <div class="course-summary">
+
+                                <div>
+
+                                    <span>Sections</span>
+
+                                    <strong>
+                                        {{ course["section_count"] }}
+                                    </strong>
+
+                                </div>
+
+                                <div>
+
+                                    <span>Available</span>
+
+                                    <strong>
+                                        {{ course["available_section_count"] }}
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Prerequisites -->
+                            <div class="course-prerequisites">
+
+                                <h4>Prerequisites</h4>
+
+                                {% if course["prerequisites"] %}
+
+                                    <div class="prerequisite-list">
+
+                                        {% for prerequisite in course["prerequisites"] %}
+
+                                            <span class="prerequisite-tag">
+                                                {{ prerequisite["course_code"] }}
+                                            </span>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                {% else %}
+
+                                    <span class="no-prerequisites">
+                                        No prerequisites
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Available Sections -->
+                            <div class="course-sections">
+
+                                <h4>Available Sections</h4>
+
+                                {% if course["sections"] %}
+
+                                    {% for section in course["sections"] %}
+
+                                        <div class="section-item">
+
+                                            <!-- Section Status -->
+                                            <div class="section-item-heading">
+
+                                                <strong>
+                                                    Section {{ section["section_code"] }}
+                                                </strong>
+
+                                                {% if section["available_seats"] > 0 %}
+
+                                                    <span class="section-status available">
+                                                        Available
+                                                    </span>
+
+                                                {% else %}
+
+                                                    <span class="section-status full">
+                                                        Full
+                                                    </span>
+
+                                                {% endif %}
+
+                                            </div>
+
+
+                                            <!-- Demo Capacity Information -->
+                                            <div class="section-capacity">
+
+                                                <span>
+                                                    Demo occupancy:
+                                                    {{ section["enrolled_count"] }}
+                                                    / {{ section["capacity"] }}
+                                                </span>
+
+                                                <strong>
+                                                    {{ section["available_seats"] }}
+                                                    demo seats available
+                                                </strong>
+
+                                            </div>
+
+
+                                            <!-- Capacity Percentage -->
+                                            {% set capacity = section["capacity"] %}
+                                            {% set enrolled = section["enrolled_count"] %}
+
+                                            {% if capacity > 0 %}
+
+                                                {% set capacity_percentage = (
+                                                    enrolled / capacity * 100
+                                                ) %}
+
+                                            {% else %}
+
+                                                {% set capacity_percentage = 0 %}
+
+                                            {% endif %}
+
+                                            {% set capacity_percentage = [
+                                                capacity_percentage, 100
+                                            ] | min %}
+
+                                            {% set capacity_percentage = [
+                                                capacity_percentage, 0
+                                            ] | max %}
+
+
+                                            <!-- Native Progress Bar -->
+                                            <progress
+                                                class="capacity-progress {% if section['available_seats'] == 0 %}capacity-full{% endif %}"
+                                                value="{{ capacity_percentage | round(1) }}"
+                                                max="100"
+                                                aria-label="Simulated section occupancy"
+                                            >
+                                                {{ capacity_percentage | round(1) }}%
+                                            </progress>
+
+
+                                            <!-- Meeting Times -->
+                                            {% if section["meeting_times"] %}
+
+                                                <p class="section-meeting">
+                                                    {{ section["meeting_times"] }}
+                                                </p>
+
+                                            {% endif %}
+
+
+                                            <!-- Locations -->
+                                            {% if section["locations"] %}
+
+                                                <p class="section-location">
+                                                    Location: {{ section["locations"] }}
+                                                </p>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    {% endfor %}
+
+                                {% else %}
+
+                                    <div class="no-sections">
+                                        No active sections are currently
+                                        offered for this course.
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- Course Details Link -->
+                            <a
+                                href="{{ url_for(
+                                    'courses.course_details',
+                                    course_id=course['course_id']
+                                ) }}"
+                                class="course-details-link"
+                            >
+                                View Course Details
+                                <span aria-hidden="true">→</span>
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+
+        {% else %}
+
+            <!-- Empty Search Results -->
+            <div class="catalog-empty-state">
+
+                <div class="catalog-empty-icon">
+                    ⌕
+                </div>
+
+                <h3>No Courses Found</h3>
+
+                <p>
+                    We couldn't find courses matching your search.
+                    Try another keyword or reset the filters.
+                </p>
+
+                <a href="{{ url_for('courses.catalog') }}">
+                    View All Courses
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,516 @@
+
+{% extends "base.html" %}
+
+{% block title %}Personal Tasks | EMARA University{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/tasks.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="tasks-page">
+
+    <header class="tasks-hero">
+        <div>
+            <p class="tasks-eyebrow">STUDENT PRODUCTIVITY</p>
+            <h1>Personal Tasks</h1>
+            <p>
+                Organize your academic responsibilities, track progress,
+                and stay on top of your deadlines.
+            </p>
+        </div>
+
+        <a href="{{ url_for('auth.dashboard') }}" class="tasks-back-link">
+            ← Student Dashboard
+        </a>
+    </header>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="tasks-messages">
+                {% for category, message in messages %}
+                    <div class="tasks-message {{ category }}" role="status">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- Task statistics -->
+    <section class="tasks-stats">
+
+        <article class="tasks-stat-card">
+            <span>Total Tasks</span>
+            <strong>{{ counts.total }}</strong>
+        </article>
+
+        <article class="tasks-stat-card">
+            <span>Pending</span>
+            <strong>{{ counts.pending }}</strong>
+        </article>
+
+        <article class="tasks-stat-card">
+            <span>In Progress</span>
+            <strong>{{ counts.in_progress }}</strong>
+        </article>
+
+        <article class="tasks-stat-card completed">
+            <span>Completed</span>
+            <strong>{{ counts.completed }}</strong>
+        </article>
+
+    </section>
+
+
+    <!-- Create task -->
+    <section class="tasks-panel">
+
+        <div class="tasks-panel-heading">
+            <div>
+                <p class="tasks-eyebrow">CREATE A TASK</p>
+                <h2>Add Personal Task</h2>
+                <p>
+                    Tasks are private to your student account.
+                    A course association is optional.
+                </p>
+            </div>
+        </div>
+
+
+        <form
+            method="POST"
+            action="{{ url_for('tasks.create') }}"
+            class="tasks-form"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="tasks-form-grid">
+
+                <div class="tasks-field full-width">
+                    <label for="task-title">Task Title</label>
+                    <input
+                        id="task-title"
+                        type="text"
+                        name="title"
+                        maxlength="150"
+                        placeholder="e.g. Review Linear Algebra Lecture 3"
+                        required
+                    >
+                </div>
+
+
+                <div class="tasks-field">
+                    <label for="task-course">Related Course (Optional)</label>
+                    <select id="task-course" name="course_id">
+                        <option value="">General task — no course</option>
+
+                        {% for course in courses %}
+                            <option value="{{ course.course_id }}">
+                                {{ course.course_code }} — {{ course.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <div class="tasks-field">
+                    <label for="task-due">Due Date (Optional)</label>
+                    <input
+                        id="task-due"
+                        type="date"
+                        name="due_at"
+                    >
+                </div>
+
+
+                <div class="tasks-field">
+                    <label for="task-priority">Priority</label>
+                    <select id="task-priority" name="priority" required>
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM" selected>Medium</option>
+                        <option value="HIGH">High</option>
+                    </select>
+                </div>
+
+
+                <div class="tasks-field">
+                    <label for="task-estimated">Estimated Time (Minutes)</label>
+                    <input
+                        id="task-estimated"
+                        type="number"
+                        name="estimated_minutes"
+                        min="1"
+                        max="1440"
+                        placeholder="e.g. 45"
+                    >
+                </div>
+
+
+                <div class="tasks-field full-width">
+                    <label for="task-description">Notes / Description</label>
+                    <textarea
+                        id="task-description"
+                        name="description"
+                        rows="3"
+                        maxlength="3000"
+                        placeholder="Add details or reminders about this task..."
+                    ></textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="tasks-primary-button">
+                Create Task
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- Task filters -->
+    <section class="tasks-panel">
+
+        <div class="tasks-panel-heading">
+            <div>
+                <p class="tasks-eyebrow">YOUR TASK WORKSPACE</p>
+                <h2>Manage Tasks</h2>
+                <p>
+                    Search, filter, sort, update, or remove your personal tasks.
+                </p>
+            </div>
+
+            <span class="tasks-count">
+                {{ tasks|length }} shown
+            </span>
+        </div>
+
+
+        <form
+            method="GET"
+            action="{{ url_for('tasks.index') }}"
+            class="tasks-filter-form"
+        >
+
+            <div class="tasks-field">
+                <label for="filter-search">Search</label>
+                <input
+                    id="filter-search"
+                    type="search"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Search task or course..."
+                >
+            </div>
+
+
+            <div class="tasks-field">
+                <label for="filter-status">Status</label>
+                <select id="filter-status" name="status">
+                    <option value="">All statuses</option>
+
+                    <option
+                        value="TODO"
+                        {% if status_filter == 'TODO' %}selected{% endif %}
+                    >
+                        Pending
+                    </option>
+
+                    <option
+                        value="IN_PROGRESS"
+                        {% if status_filter == 'IN_PROGRESS' %}selected{% endif %}
+                    >
+                        In Progress
+                    </option>
+
+                    <option
+                        value="COMPLETED"
+                        {% if status_filter == 'COMPLETED' %}selected{% endif %}
+                    >
+                        Completed
+                    </option>
+                </select>
+            </div>
+
+
+            <div class="tasks-field">
+                <label for="filter-priority">Priority</label>
+                <select id="filter-priority" name="priority">
+                    <option value="">All priorities</option>
+
+                    <option value="HIGH"
+                        {% if priority_filter == 'HIGH' %}selected{% endif %}>
+                        High
+                    </option>
+
+                    <option value="MEDIUM"
+                        {% if priority_filter == 'MEDIUM' %}selected{% endif %}>
+                        Medium
+                    </option>
+
+                    <option value="LOW"
+                        {% if priority_filter == 'LOW' %}selected{% endif %}>
+                        Low
+                    </option>
+                </select>
+            </div>
+
+
+            <div class="tasks-field">
+                <label for="filter-course">Course</label>
+                <select id="filter-course" name="course_id">
+                    <option value="">All courses</option>
+
+                    {% for course in courses %}
+                        <option
+                            value="{{ course.course_id }}"
+                            {% if selected_course_id == course.course_id %}selected{% endif %}
+                        >
+                            {{ course.course_code }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+
+            <div class="tasks-field">
+                <label for="filter-sort">Sort By</label>
+                <select id="filter-sort" name="sort">
+                    <option value="due_asc"
+                        {% if sort_by == 'due_asc' %}selected{% endif %}>
+                        Nearest Due Date
+                    </option>
+
+                    <option value="due_desc"
+                        {% if sort_by == 'due_desc' %}selected{% endif %}>
+                        Latest Due Date
+                    </option>
+
+                    <option value="priority_desc"
+                        {% if sort_by == 'priority_desc' %}selected{% endif %}>
+                        Priority
+                    </option>
+
+                    <option value="created_desc"
+                        {% if sort_by == 'created_desc' %}selected{% endif %}>
+                        Recently Created
+                    </option>
+
+                    <option value="title_asc"
+                        {% if sort_by == 'title_asc' %}selected{% endif %}>
+                        Task Name
+                    </option>
+                </select>
+            </div>
+
+
+            <div class="tasks-filter-actions">
+                <button type="submit" class="tasks-secondary-button">
+                    Apply Filters
+                </button>
+
+                <a href="{{ url_for('tasks.index') }}" class="tasks-reset-link">
+                    Clear
+                </a>
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- Task list -->
+    <section class="tasks-list-section">
+
+        {% if tasks %}
+
+            <div class="tasks-list">
+
+                {% for task in tasks %}
+
+                    <article class="task-card">
+
+                        <div class="task-card-main">
+
+                            <div class="task-card-heading">
+
+                                <div>
+                                    <h3>{{ task.title }}</h3>
+
+                                    {% if task.course_code %}
+                                        <span class="task-course-label">
+                                            {{ task.course_code }} — {{ task.course_title }}
+                                        </span>
+                                    {% else %}
+                                        <span class="task-course-label">
+                                            General task
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <span class="task-priority {{ task.priority|lower }}">
+                                    {{ task.priority }} priority
+                                </span>
+
+                            </div>
+
+
+                            {% if task.description %}
+                                <p class="task-description">
+                                    {{ task.description }}
+                                </p>
+                            {% endif %}
+
+
+                            <div class="task-meta">
+
+                                {% if task.due_at %}
+                                    <span>
+                                        <strong>Due:</strong> {{ task.due_at }}
+                                    </span>
+                                {% else %}
+                                    <span>No due date</span>
+                                {% endif %}
+
+                                {% if task.estimated_minutes %}
+                                    <span>
+                                        <strong>Estimated:</strong>
+                                        {{ task.estimated_minutes }} min
+                                    </span>
+                                {% endif %}
+
+                                <span>
+                                    <strong>Status:</strong>
+
+                                    {% if task.status == 'TODO' %}
+                                        Pending
+                                    {% elif task.status == 'IN_PROGRESS' %}
+                                        In Progress
+                                    {% else %}
+                                        Completed
+                                    {% endif %}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="task-card-actions">
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('tasks.update_status', task_id=task.task_id) }}"
+                                class="task-status-form"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <label for="status-{{ task.task_id }}">
+                                    Change status
+                                </label>
+
+                                <select
+                                    id="status-{{ task.task_id }}"
+                                    name="status"
+                                    required
+                                >
+                                    <option value="TODO"
+                                        {% if task.status == 'TODO' %}selected{% endif %}>
+                                        Pending
+                                    </option>
+
+                                    <option value="IN_PROGRESS"
+                                        {% if task.status == 'IN_PROGRESS' %}selected{% endif %}>
+                                        In Progress
+                                    </option>
+
+                                    <option value="COMPLETED"
+                                        {% if task.status == 'COMPLETED' %}selected{% endif %}>
+                                        Completed
+                                    </option>
+                                </select>
+
+                                <button type="submit" class="tasks-small-button">
+                                    Update
+                                </button>
+
+                            </form>
+
+
+                            <div class="task-action-links">
+
+                                <a
+                                    href="{{ url_for('tasks.edit', task_id=task.task_id) }}"
+                                    class="task-edit-link"
+                                >
+                                    Edit
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('tasks.delete', task_id=task.task_id) }}"
+                                    onsubmit="return confirm('Delete this personal task?');"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="task-delete-button"
+                                    >
+                                        Delete
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="tasks-empty">
+                <h3>No tasks found</h3>
+                <p>
+                    Create a new task or change your search and filter settings.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <footer class="tasks-footer">
+        Personal tasks are private planning records and are separate from
+        staff-created assignment briefs and scheduled study sessions.
+    </footer>
+
+</div>
+
+{% endblock %}

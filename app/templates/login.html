@@ -1,0 +1,220 @@
+
+{% extends "base.html" %}
+
+{% block title %}UniPlan | Sign In{% endblock %}
+
+{% block body_class %}login-page{% endblock %}
+{% block main_class %}login-main{% endblock %}
+
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="portal">
+
+    <!-- UNIVERSITY BRANDING -->
+    <section class="university-panel">
+
+        <div class="campus-background"></div>
+        <div class="campus-overlay"></div>
+
+        <div class="university-content">
+
+            <div class="university-identity">
+
+                <div class="university-emblem">
+                    <span>EU</span>
+                </div>
+
+                <p class="identity-overline">WELCOME TO</p>
+
+                <h1>EMARA</h1>
+                <h2>UNIVERSITY</h2>
+
+                <div class="identity-divider">
+                    <span></span>
+                    <p>ME GROUP</p>
+                    <span></span>
+                </div>
+
+                <p class="university-motto">
+                    Excellence in Education
+                </p>
+
+            </div>
+
+            <div class="campus-message">
+                <span class="message-line"></span>
+                <p>A place to learn, grow and achieve.</p>
+            </div>
+
+            <div class="group-brand">
+                <img
+                    src="{{ url_for('static', filename='images/emara-group-logo.png') }}"
+                    alt="EMARA GROUP"
+                >
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- LOGIN AREA -->
+    <section class="authentication-panel">
+
+        <div class="authentication-content">
+
+            <div class="language-label">
+                <span class="language-current">EN</span>
+                <span class="language-divider">/</span>
+                <span class="language-other">AR</span>
+            </div>
+
+            <div class="login-content">
+
+                <div class="product-identity">
+
+                    <div class="uniplan-mark">
+                        <svg viewBox="0 0 48 48"
+                             xmlns="http://www.w3.org/2000/svg"
+                             aria-hidden="true">
+                            <path d="M5 11.5C12 9 18 10 24 14V39C18 35 12 34 5 37V11.5Z"/>
+                            <path d="M43 11.5C36 9 30 10 24 14V39C30 35 36 34 43 37V11.5Z"/>
+                            <path d="M24 14V39"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h2>UniPlan</h2>
+                        <p>PLAN <span>•</span> LEARN <span>•</span> ACHIEVE</p>
+                    </div>
+
+                </div>
+
+                <div class="welcome-block">
+                    <p class="welcome-eyebrow">YOUR ACADEMIC JOURNEY</p>
+                    <h3>Welcome Back</h3>
+                    <p class="welcome-description">
+                        Sign in to continue to your university portal.
+                    </p>
+                </div>
+
+                {% if error %}
+                    <div class="login-error" role="alert">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                <form method="POST"
+                      action="{{ url_for('auth.login') }}"
+                      class="login-form">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="form-field">
+                        <label for="email">Email Address</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email address"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="password">Password</label>
+
+                        <div class="password-wrapper">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                id="togglePassword"
+                                class="password-toggle"
+                                aria-label="Show password"
+                            >
+                                Show
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="sign-in-button">
+                        Sign In
+                        <span aria-hidden="true">→</span>
+                    </button>
+
+                </form>
+
+                <!-- STUDENT SELF-REGISTRATION -->
+                <div class="registration-prompt">
+                    <p>
+                        New to UniPlan?
+                        <a href="{{ url_for('auth.register') }}">
+                            Create a Student Account
+                        </a>
+                    </p>
+                </div>
+
+                <!-- STAFF AND ADMIN ACCESS INFORMATION -->
+                <div class="administrator-note">
+                    <span class="admin-line"></span>
+                    <p>
+                        Administrator, TA, and Instructor accounts
+                        are provisioned administratively.
+                        All roles use this same sign-in page.
+                    </p>
+                    <span class="admin-line"></span>
+                </div>
+
+                <p class="portal-footer">
+                    Secure Academic Access
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+
+    togglePassword.addEventListener("click", function () {
+        const isHidden = passwordInput.type === "password";
+
+        passwordInput.type = isHidden ? "text" : "password";
+        togglePassword.textContent = isHidden ? "Hide" : "Show";
+
+        togglePassword.setAttribute(
+            "aria-label",
+            isHidden ? "Hide password" : "Show password"
+        );
+    });
+</script>
+{% endblock %}

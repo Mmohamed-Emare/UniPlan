@@ -1,0 +1,587 @@
+{% extends "base.html" %}
+
+{% block title %}UniPlan | GPA Calculator{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/gpa.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="gpa-page">
+
+    <header class="gpa-header">
+
+        <div>
+            <p class="gpa-eyebrow">ACADEMIC PERFORMANCE</p>
+            <h1>GPA Calculator</h1>
+            <p>
+                Track your academic grades and calculate your
+                semester and cumulative GPA.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('auth.dashboard') }}"
+            class="gpa-back-link"
+        >
+            ← Student Dashboard
+        </a>
+
+    </header>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="gpa-flashes">
+                {% for category, message in messages %}
+                    <div class="gpa-flash {{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    {% if not grade_scale_available %}
+
+        <div class="gpa-notice">
+            <strong>GPA scale not configured.</strong>
+
+            <p>
+                The Administrator must configure the GPA grading scale
+                before numeric or letter grades can be converted into
+                GPA points.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+    <section class="gpa-summary-grid">
+
+        <article class="gpa-summary-card">
+
+            <span class="gpa-summary-label">
+                SEMESTER GPA
+            </span>
+
+            <strong class="gpa-summary-value">
+
+                {% if semester_gpa is not none %}
+                    {{ "%.2f"|format(semester_gpa) }}
+                {% else %}
+                    —
+                {% endif %}
+
+            </strong>
+
+            <span>
+                {{ "%.1f"|format(semester_credits) }} attempted credits
+            </span>
+
+        </article>
+
+
+        <article class="gpa-summary-card featured">
+
+            <span class="gpa-summary-label">
+                CUMULATIVE GPA
+            </span>
+
+            <strong class="gpa-summary-value">
+
+                {% if cumulative_gpa is not none %}
+                    {{ "%.2f"|format(cumulative_gpa) }}
+                {% else %}
+                    —
+                {% endif %}
+
+            </strong>
+
+            <span>
+                {{ "%.1f"|format(cumulative_credits) }} total credits
+            </span>
+
+        </article>
+
+    </section>
+
+
+    <section class="gpa-panel">
+
+        <div class="gpa-panel-heading">
+
+            <div>
+                <p class="gpa-eyebrow">ACADEMIC PERIOD</p>
+                <h2>Select Semester</h2>
+            </div>
+
+        </div>
+
+
+        {% if semesters %}
+
+            <form
+                method="GET"
+                action="{{ url_for('gpa.calculator') }}"
+                class="gpa-filter-form"
+            >
+
+                <select
+                    name="semester_id"
+                    required
+                >
+
+                    {% for semester in semesters %}
+
+                        <option
+                            value="{{ semester['semester_id'] }}"
+                            {% if selected_semester_id == semester['semester_id'] %}
+                                selected
+                            {% endif %}
+                        >
+
+                            {{ semester['code'] }}
+                            —
+                            {{ semester['name'] }}
+
+                            {% if semester['is_current'] %}
+                                (Current)
+                            {% endif %}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">
+                    View Semester
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <p class="gpa-empty">
+                No academic semesters are available.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    {% if selected_semester %}
+
+        <section class="gpa-panel">
+
+            <div class="gpa-panel-heading">
+
+                <div>
+                    <p class="gpa-eyebrow">GRADE MANAGEMENT</p>
+                    <h2>Add or Update Course Grade</h2>
+                    <p>
+                        Saving a grade for the same course and semester
+                        updates its latest GPA entry.
+                    </p>
+                </div>
+
+            </div>
+
+
+            {% if grade_scale_available and courses %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('gpa.save_entry') }}"
+                    class="gpa-entry-form"
+                    id="gpa-entry-form"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="semester_id"
+                        value="{{ selected_semester_id }}"
+                    >
+
+
+                    <div class="gpa-field">
+
+                        <label for="gpa_course">
+                            Course
+                        </label>
+
+                        <select
+                            id="gpa_course"
+                            name="course_id"
+                            required
+                        >
+
+                            <option value="">
+                                Select a course
+                            </option>
+
+                            {% for course in courses %}
+
+                                <option value="{{ course['course_id'] }}">
+                                    {{ course['course_code'] }}
+                                    —
+                                    {{ course['title'] }}
+                                    ({{ course['credits'] }} credits)
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="gpa-field">
+
+                        <label for="gpa_input_type">
+                            Grade Input Type
+                        </label>
+
+                        <select
+                            id="gpa_input_type"
+                            name="input_type"
+                            required
+                        >
+
+                            <option value="NUMERIC">
+                                Numeric Score
+                            </option>
+
+                            <option value="LETTER">
+                                Letter Grade
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div
+                        class="gpa-field"
+                        id="numeric-grade-field"
+                    >
+
+                        <label for="numeric_score">
+                            Numeric Score
+                        </label>
+
+                        <input
+                            type="number"
+                            id="numeric_score"
+                            name="numeric_score"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                            placeholder="Example: 92.50"
+                        >
+
+                        <small>
+                            Enter a value between 0 and 100.
+                        </small>
+
+                    </div>
+
+
+                    <div
+                        class="gpa-field"
+                        id="letter-grade-field"
+                    >
+
+                        <label for="grade_scale_id">
+                            Letter Grade
+                        </label>
+
+                        <select
+                            id="grade_scale_id"
+                            name="grade_scale_id"
+                            disabled
+                        >
+
+                            <option value="">
+                                Select a grade
+                            </option>
+
+                            {% for grade in grade_scales %}
+
+                                <option value="{{ grade['grade_scale_id'] }}">
+
+                                    {{ grade['letter_grade'] }}
+                                    —
+                                    {{ "%.2f"|format(grade['grade_points']) }}
+                                    points
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        class="gpa-primary-button"
+                    >
+                        Save GPA Entry
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <div class="gpa-empty">
+                    {% if not grade_scale_available %}
+                        Configure a GPA scale before entering grades.
+                    {% else %}
+                        No active courses are available.
+                    {% endif %}
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+
+    <section class="gpa-panel">
+
+        <div class="gpa-panel-heading">
+
+            <div>
+                <p class="gpa-eyebrow">SEMESTER RECORDS</p>
+
+                <h2>
+                    {% if selected_semester %}
+                        {{ selected_semester['name'] }}
+                    {% else %}
+                        Course Grades
+                    {% endif %}
+                </h2>
+
+                <p>
+                    Your latest recorded grade for each course
+                    in this semester.
+                </p>
+
+            </div>
+
+            <span class="gpa-record-count">
+                {{ entries|length }} records
+            </span>
+
+        </div>
+
+
+        {% if entries %}
+
+            <div class="gpa-table-wrapper">
+
+                <table class="gpa-table">
+
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Credits</th>
+                            <th>Input</th>
+                            <th>Grade</th>
+                            <th>Grade Points</th>
+                            <th>Weighted Points</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for entry in entries %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ entry['course_code'] }}
+                                    </strong>
+
+                                    <small>
+                                        {{ entry['course_title'] }}
+                                    </small>
+                                </td>
+
+                                <td>
+                                    {{ entry['credits'] }}
+                                </td>
+
+                                <td>
+                                    {{ entry['input_type'] }}
+                                </td>
+
+                                <td>
+
+                                    {% if entry['input_type'] == 'NUMERIC' %}
+
+                                        {{ "%.2f"|format(entry['numeric_score']) }}
+
+                                    {% else %}
+
+                                        {{ entry['letter_grade'] }}
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ "%.2f"|format(entry['grade_points']) }}
+                                </td>
+
+                                <td>
+                                    {{ "%.2f"|format(
+                                        entry['credits'] * entry['grade_points']
+                                    ) }}
+                                </td>
+
+                                <td>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('gpa.remove_entry') }}"
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <input
+                                            type="hidden"
+                                            name="course_id"
+                                            value="{{ entry['course_id'] }}"
+                                        >
+
+                                        <input
+                                            type="hidden"
+                                            name="semester_id"
+                                            value="{{ entry['semester_id'] }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="gpa-remove-button"
+                                        >
+                                            Remove
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="gpa-empty">
+
+                <h3>No GPA entries yet</h3>
+
+                <p>
+                    Add course grades to calculate your semester GPA.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <footer class="gpa-footer">
+
+        <p>
+            GPA results are simulated calculations based on the
+            configured grading scale and course credits.
+            They do not represent official university academic records.
+        </p>
+
+    </footer>
+
+</div>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const typeSelect = document.getElementById("gpa_input_type");
+
+    const numericField = document.getElementById("numeric-grade-field");
+    const letterField = document.getElementById("letter-grade-field");
+
+    const numericInput = document.getElementById("numeric_score");
+    const letterInput = document.getElementById("grade_scale_id");
+
+
+    function updateGradeInput() {
+
+        if (!typeSelect) {
+            return;
+        }
+
+        const numericSelected = typeSelect.value === "NUMERIC";
+
+        numericField.hidden = !numericSelected;
+        letterField.hidden = numericSelected;
+
+        numericInput.disabled = !numericSelected;
+        numericInput.required = numericSelected;
+
+        letterInput.disabled = numericSelected;
+        letterInput.required = !numericSelected;
+    }
+
+
+    if (typeSelect) {
+
+        typeSelect.addEventListener(
+            "change",
+            updateGradeInput
+        );
+
+        updateGradeInput();
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

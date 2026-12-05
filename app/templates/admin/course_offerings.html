@@ -1,0 +1,715 @@
+{% extends "base.html" %}
+
+{% block title %}UniPlan | Course Offerings{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/admin_courses.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-courses-page">
+
+    <header class="catalog-header">
+
+        <div>
+            <p class="catalog-eyebrow">ACADEMIC CONFIGURATION</p>
+
+            <h1>Course Offerings</h1>
+
+            <p>
+                Manage semester offerings, sections, and meeting schedules
+                for {{ course['course_code'] }}.
+            </p>
+        </div>
+
+        <div class="catalog-header-actions">
+
+            <a
+                href="{{ url_for('admin.course_catalog') }}"
+                class="catalog-back-link"
+            >
+                ← Course Catalogue
+            </a>
+
+            <a
+                href="{{ url_for('admin.semesters') }}"
+                class="catalog-back-link"
+            >
+                Manage Semesters
+            </a>
+
+        </div>
+
+    </header>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="catalog-flashes">
+                {% for category, message in messages %}
+                    <div class="catalog-flash {{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    <section class="component-course-summary">
+
+        <div>
+            <span>Course</span>
+            <strong>
+                {{ course['course_code'] }} — {{ course['title'] }}
+            </strong>
+        </div>
+
+        <div>
+            <span>Credits</span>
+            <strong>{{ course['credits'] }}</strong>
+        </div>
+
+        <div>
+            <span>Course Status</span>
+
+            {% if course['is_active'] %}
+                <span class="catalog-status active">Active</span>
+            {% else %}
+                <span class="catalog-status inactive">Inactive</span>
+            {% endif %}
+        </div>
+
+    </section>
+
+
+    <section class="catalog-panel">
+
+        <div class="catalog-panel-heading">
+            <div>
+                <p class="catalog-eyebrow">ACADEMIC PERIOD</p>
+                <h2>Select Semester</h2>
+            </div>
+        </div>
+
+        {% if semesters %}
+
+            <form
+                method="GET"
+                action="{{ url_for(
+                    'admin.course_offerings',
+                    course_id=course['course_id']
+                ) }}"
+                class="catalog-filter-form semester-filter-form"
+            >
+
+                <div class="catalog-field">
+                    <label for="semester_id">Semester</label>
+
+                    <select
+                        id="semester_id"
+                        name="semester_id"
+                        required
+                    >
+
+                        {% for semester in semesters %}
+
+                            <option
+                                value="{{ semester['semester_id'] }}"
+                                {% if selected_semester
+                                    and selected_semester['semester_id']
+                                    == semester['semester_id']
+                                %}selected{% endif %}
+                            >
+                                {{ semester['code'] }} — {{ semester['name'] }}
+                                {% if semester['is_current'] %}(Current){% endif %}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <button type="submit" class="catalog-primary-button">
+                    View Offerings
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="catalog-empty">
+                No semesters are available.
+                <a href="{{ url_for('admin.semesters') }}">
+                    Create a semester first.
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    {% if selected_semester %}
+
+        <section class="catalog-panel">
+
+            <div class="catalog-panel-heading">
+                <div>
+                    <p class="catalog-eyebrow">NEW COURSE OFFERING</p>
+                    <h2>Create Section</h2>
+                    <p>
+                        Create a section for the selected course component
+                        and semester.
+                    </p>
+                </div>
+            </div>
+
+
+            {% if components %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'admin.create_course_section',
+                        course_id=course['course_id']
+                    ) }}"
+                    class="catalog-form"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="semester_id"
+                        value="{{ selected_semester['semester_id'] }}"
+                    >
+
+                    <div class="catalog-form-grid">
+
+                        <div class="catalog-field">
+                            <label for="component_id">Course Component</label>
+
+                            <select
+                                id="component_id"
+                                name="component_id"
+                                required
+                            >
+
+                                <option value="">Select a component</option>
+
+                                {% for component in components %}
+
+                                    <option value="{{ component['component_id'] }}">
+                                        {{ component['component_code'] }}
+                                        —
+                                        {{ component['component_name'] }}
+                                        ({{ component['component_type'] }})
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+                        </div>
+
+
+                        <div class="catalog-field">
+                            <label for="section_code">Section Code</label>
+
+                            <input
+                                type="text"
+                                id="section_code"
+                                name="section_code"
+                                maxlength="20"
+                                placeholder="LEC-01"
+                                required
+                            >
+
+                            <small>
+                                Must be unique for this course and semester,
+                                across all components.
+                            </small>
+                        </div>
+
+
+                        <div class="catalog-field">
+                            <label for="section_capacity">Capacity</label>
+
+                            <input
+                                type="number"
+                                id="section_capacity"
+                                name="capacity"
+                                min="1"
+                                placeholder="30"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="catalog-primary-button">
+                        Create Section
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <div class="catalog-empty">
+                    This course has no configured components.
+                    <a href="{{ url_for(
+                        'admin.course_components',
+                        course_id=course['course_id']
+                    ) }}">
+                        Manage Course Components
+                    </a>
+                    before creating an offering.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <section class="catalog-panel">
+
+            <div class="catalog-panel-heading">
+                <div>
+                    <p class="catalog-eyebrow">EXISTING OFFERINGS</p>
+                    <h2>Sections — {{ selected_semester['code'] }}</h2>
+                    <p>
+                        Manage section details and their meeting schedules.
+                    </p>
+                </div>
+
+                <span class="semester-count">
+                    {{ sections|length }} sections
+                </span>
+            </div>
+
+
+            <div class="offering-section-list">
+
+                {% for section in sections %}
+
+                    <article class="offering-section-card">
+
+                        <div class="offering-section-heading">
+
+                            <div>
+                                <span class="component-code">
+                                    SECTION {{ section['section_code'] }}
+                                </span>
+
+                                <h3>
+                                    {{ section['component_name']
+                                        or 'Legacy / Unmapped Component' }}
+                                </h3>
+
+                                {% if section['component_code'] %}
+                                    <p>
+                                        {{ section['component_code'] }}
+                                        ·
+                                        {{ section['component_type'] }}
+                                    </p>
+                                {% else %}
+                                    <p>
+                                        This is an existing legacy section.
+                                        Its component assignment is not changed.
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
+                            {% if section['is_active'] %}
+                                <span class="catalog-status active">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="catalog-status inactive">
+                                    Inactive
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="section-usage">
+                            <span>
+                                Capacity:
+                                <strong>{{ section['capacity'] }}</strong>
+                            </span>
+
+                            <span>
+                                Enrolled:
+                                <strong>{{ section['enrolled_count'] }}</strong>
+                            </span>
+
+                            <span>
+                                Available:
+                                <strong>
+                                    {{ section['capacity'] - section['enrolled_count'] }}
+                                </strong>
+                            </span>
+                        </div>
+
+
+                        <div class="offering-subsection">
+
+                            <h4>Section Details</h4>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'admin.update_course_section',
+                                    course_id=course['course_id'],
+                                    section_id=section['section_id']
+                                ) }}"
+                                class="section-edit-form"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="semester_id"
+                                    value="{{ selected_semester['semester_id'] }}"
+                                >
+
+                                <div class="catalog-form-grid">
+
+                                    <div class="catalog-field">
+                                        <label>Section Code</label>
+                                        <input
+                                            type="text"
+                                            name="section_code"
+                                            maxlength="20"
+                                            value="{{ section['section_code'] }}"
+                                            required
+                                        >
+                                    </div>
+
+                                    <div class="catalog-field">
+                                        <label>Capacity</label>
+                                        <input
+                                            type="number"
+                                            name="capacity"
+                                            min="{{ section['enrolled_count'] }}"
+                                            value="{{ section['capacity'] }}"
+                                            required
+                                        >
+                                    </div>
+
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    class="catalog-secondary-button"
+                                >
+                                    Save Section Changes
+                                </button>
+
+                            </form>
+
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'admin.toggle_course_section_status',
+                                    course_id=course['course_id'],
+                                    section_id=section['section_id']
+                                ) }}"
+                                class="section-status-form"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="catalog-status-button"
+                                >
+                                    {% if section['is_active'] %}
+                                        Deactivate Section
+                                    {% else %}
+                                        Activate Section
+                                    {% endif %}
+                                </button>
+
+                            </form>
+
+                        </div>
+
+
+                        <div class="offering-subsection">
+
+                            <h4>Meeting Schedule</h4>
+
+                            {% if section['meetings'] %}
+
+                                <div class="section-meeting-list">
+
+                                    {% for meeting in section['meetings'] %}
+
+                                        <div class="section-meeting-card">
+
+                                            <div class="meeting-card-heading">
+                                                <strong>
+                                                    {{ meeting['day_of_week'] }}
+                                                </strong>
+
+                                                <span>
+                                                    {{ meeting['start_time'] }}
+                                                    —
+                                                    {{ meeting['end_time'] }}
+                                                </span>
+                                            </div>
+
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for(
+                                                    'admin.update_course_section_meeting',
+                                                    course_id=course['course_id'],
+                                                    section_id=section['section_id'],
+                                                    meeting_id=meeting['meeting_id']
+                                                ) }}"
+                                                class="meeting-edit-form"
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="{{ csrf_token() }}"
+                                                >
+
+                                                <div class="catalog-form-grid">
+
+                                                    <div class="catalog-field">
+                                                        <label>Day</label>
+
+                                                        <select name="day_of_week" required>
+
+                                                            {% for day in days %}
+                                                                <option
+                                                                    value="{{ day }}"
+                                                                    {% if meeting['day_of_week'] == day %}
+                                                                        selected
+                                                                    {% endif %}
+                                                                >
+                                                                    {{ day|title }}
+                                                                </option>
+                                                            {% endfor %}
+
+                                                        </select>
+                                                    </div>
+
+
+                                                    <div class="catalog-field">
+                                                        <label>Start Time</label>
+
+                                                        <input
+                                                            type="time"
+                                                            name="start_time"
+                                                            value="{{ meeting['start_time'][:5] }}"
+                                                            required
+                                                        >
+                                                    </div>
+
+
+                                                    <div class="catalog-field">
+                                                        <label>End Time</label>
+
+                                                        <input
+                                                            type="time"
+                                                            name="end_time"
+                                                            value="{{ meeting['end_time'][:5] }}"
+                                                            required
+                                                        >
+                                                    </div>
+
+
+                                                    <div class="catalog-field">
+                                                        <label>Location</label>
+
+                                                        <input
+                                                            type="text"
+                                                            name="location"
+                                                            maxlength="150"
+                                                            value="{{ meeting['location'] or '' }}"
+                                                            placeholder="Room or building"
+                                                        >
+                                                    </div>
+
+                                                </div>
+
+                                                <button
+                                                    type="submit"
+                                                    class="catalog-secondary-button"
+                                                >
+                                                    Update Meeting
+                                                </button>
+
+                                            </form>
+
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for(
+                                                    'admin.remove_course_section_meeting',
+                                                    course_id=course['course_id'],
+                                                    section_id=section['section_id'],
+                                                    meeting_id=meeting['meeting_id']
+                                                ) }}"
+                                                class="meeting-remove-form"
+                                            >
+
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="{{ csrf_token() }}"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="prerequisite-remove-button"
+                                                >
+                                                    Remove Meeting
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% else %}
+
+                                <p class="section-no-meetings">
+                                    No meetings have been added to this section.
+                                </p>
+
+                            {% endif %}
+
+
+                            <div class="meeting-create-panel">
+
+                                <h5>Add Meeting</h5>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'admin.create_course_section_meeting',
+                                        course_id=course['course_id'],
+                                        section_id=section['section_id']
+                                    ) }}"
+                                    class="meeting-create-form"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <div class="catalog-form-grid">
+
+                                        <div class="catalog-field">
+                                            <label>Day</label>
+
+                                            <select name="day_of_week" required>
+                                                <option value="">Select day</option>
+
+                                                {% for day in days %}
+                                                    <option value="{{ day }}">
+                                                        {{ day|title }}
+                                                    </option>
+                                                {% endfor %}
+
+                                            </select>
+                                        </div>
+
+
+                                        <div class="catalog-field">
+                                            <label>Start Time</label>
+                                            <input
+                                                type="time"
+                                                name="start_time"
+                                                required
+                                            >
+                                        </div>
+
+
+                                        <div class="catalog-field">
+                                            <label>End Time</label>
+                                            <input
+                                                type="time"
+                                                name="end_time"
+                                                required
+                                            >
+                                        </div>
+
+
+                                        <div class="catalog-field">
+                                            <label>Location</label>
+                                            <input
+                                                type="text"
+                                                name="location"
+                                                maxlength="150"
+                                                placeholder="Room or building"
+                                            >
+                                        </div>
+
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        class="catalog-primary-button"
+                                    >
+                                        Add Meeting
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% else %}
+
+                    <div class="catalog-empty">
+                        No sections have been created for this course
+                        in the selected semester.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

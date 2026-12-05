@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Review Submissions | UniPlan{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/assignments.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="assignment-page">
+
+    <section class="assignment-hero">
+        <p class="assignment-eyebrow">
+            {{ assignment.course_code }} · {{ assignment.semester_name }}
+        </p>
+        <h1>{{ assignment.title }}</h1>
+        <p>{{ assignment.course_title }}</p>
+    </section>
+
+    <a
+        class="assignment-secondary-button"
+        href="{{ url_for('assignments.staff_dashboard') }}"
+    >
+        Back to Staff Workspace
+    </a>
+
+    <section class="assignment-panel">
+        <h2>Assignment Information</h2>
+
+        {% if assignment.description %}
+            <p>{{ assignment.description }}</p>
+        {% endif %}
+
+        <div class="assignment-information-grid">
+            <div>
+                <span>DEADLINE</span>
+                <strong>{{ assignment.due_at }}</strong>
+            </div>
+            <div>
+                <span>ALLOWED EXTENSIONS</span>
+                <strong>{{ assignment.allowed_extensions }}</strong>
+            </div>
+            <div>
+                <span>MAXIMUM SIZE</span>
+                <strong>{{ assignment.max_file_size_mb }} MB</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="assignment-panel">
+        <h2>Student Submissions</h2>
+
+        {% if submissions %}
+            <div class="submission-history">
+
+                {% for submission in submissions %}
+                <article class="submission-row">
+
+                    <div>
+                        <strong>{{ submission.full_name }}</strong>
+                        <p>{{ submission.student_number }}</p>
+                        <p>
+                            Version {{ submission.version_number }} ·
+                            {{ submission.original_file_name }}
+                        </p>
+                        <span>{{ submission.submitted_at }}</span>
+                    </div>
+
+                    <div class="submission-receipt">
+                        <span>RECEIPT</span>
+                        <strong>{{ submission.receipt_code }}</strong>
+                        <small>
+                            {{ "%.2f"|format(submission.file_size_bytes / 1048576) }} MB
+                        </small>
+
+                        <a
+                            class="assignment-primary-button"
+                            href="{{ url_for(
+                                'assignments.download_submission',
+                                submission_id=submission.submission_id
+                            ) }}"
+                        >
+                            Download File
+                        </a>
+                    </div>
+
+                </article>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <div class="assignment-empty compact">
+                <h3>No submissions yet</h3>
+                <p>Student submissions will appear here when received.</p>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

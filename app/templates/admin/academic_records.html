@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}UniPlan | Academic Records{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/admin_academic_records.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="academic-records-page">
+
+    <header class="academic-records-header">
+        <div>
+            <p class="academic-records-eyebrow">ADMINISTRATION</p>
+            <h1>Academic Records</h1>
+            <p>
+                Record and review simulated student course-completion attempts.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('admin.dashboard') }}"
+            class="academic-records-back-link"
+        >
+            ← Admin Dashboard
+        </a>
+    </header>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="academic-records-flash-container">
+                {% for category, message in messages %}
+                    <div class="academic-records-flash {{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    <section class="academic-records-summary">
+        <article>
+            <span>Total Attempts</span>
+            <strong>{{ record_stats.total }}</strong>
+        </article>
+
+        <article>
+            <span>Passed Attempts</span>
+            <strong>{{ record_stats.passed }}</strong>
+        </article>
+
+        <article>
+            <span>Failed Attempts</span>
+            <strong>{{ record_stats.failed }}</strong>
+        </article>
+    </section>
+
+
+    <section class="academic-records-panel">
+        <div class="academic-records-panel-heading">
+            <p class="academic-records-eyebrow">ACADEMIC RESULT ENTRY</p>
+            <h2>Record a Course Attempt</h2>
+            <p>
+                Select a student, course, semester, result, and completion date.
+                Each submission is stored as a separate attempt in the academic history.
+            </p>
+        </div>
+
+        {% if students and courses and semesters %}
+            <form
+                method="POST"
+                action="{{ url_for('admin.create_academic_record') }}"
+                class="academic-record-entry-form"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="academic-record-entry-grid">
+                    <div class="academic-record-field">
+                        <label for="record-student">Student</label>
+                        <select id="record-student" name="student_id" required>
+                            <option value="">Select a student</option>
+                            {% for student in students %}
+                                <option value="{{ student['user_id'] }}">
+                                    {{ student['full_name'] }}
+                                    — {{ student['student_number'] }}
+                                    (#{{ student['user_id'] }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="academic-record-field">
+                        <label for="record-course">Course</label>
+                        <select id="record-course" name="course_id" required>
+                            <option value="">Select a course</option>
+                            {% for course in courses %}
+                                <option value="{{ course['course_id'] }}">
+                                    {{ course['course_code'] }} — {{ course['title'] }}{% if not course['is_active'] %} (Inactive / Historical){% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="academic-record-field">
+                        <label for="record-semester">Semester</label>
+                        <select id="record-semester" name="semester_id" required>
+                            <option value="">Select a semester</option>
+                            {% for semester in semesters %}
+                                <option value="{{ semester['semester_id'] }}">
+                                    {{ semester['name'] }} — {{ semester['code'] }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="academic-record-field">
+                        <label for="record-status">Result</label>
+                        <select id="record-status" name="completion_status" required>
+                            <option value="">Select result</option>
+                            <option value="PASSED">PASSED</option>
+                            <option value="FAILED">FAILED</option>
+                        </select>
+                    </div>
+
+                    <div class="academic-record-field">
+                        <label for="record-date">Completion Date</label>
+                        <input
+                            id="record-date"
+                            type="date"
+                            name="completed_at"
+                            value="{{ today_utc }}"
+                            max="{{ today_utc }}"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="academic-record-entry-footer">
+                    <p>
+                        A PASSED attempt satisfies a matching prerequisite.
+                        FAILED attempts remain in history but do not satisfy prerequisites.
+                    </p>
+                    <button type="submit" class="academic-record-primary-button">
+                        Save Academic Record
+                    </button>
+                </div>
+            </form>
+        {% else %}
+            <div class="academic-records-empty">
+                The student, course, or semester lists are empty. Add the required
+                academic data before recording a completion result.
+            </div>
+        {% endif %}
+    </section>
+
+
+    <section class="academic-records-panel">
+        <div class="academic-records-panel-heading">
+            <p class="academic-records-eyebrow">STUDENT HISTORY</p>
+            <h2>Completed Course Attempts</h2>
+            <p>
+                Filter the recorded attempts by student, course, semester, or result.
+            </p>
+        </div>
+
+        <form
+            method="GET"
+            action="{{ url_for('admin.academic_records') }}"
+            class="academic-records-filter-form"
+        >
+            <div class="academic-record-field search-field">
+                <label for="record-search">Search</label>
+                <input
+                    type="search"
+                    id="record-search"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Student, student number, or course"
+                >
+            </div>
+
+            <div class="academic-record-field">
+                <label for="filter-student">Student</label>
+                <select id="filter-student" name="student_id">
+                    <option value="">All students</option>
+                    {% for student in students %}
+                        <option
+                            value="{{ student['user_id'] }}"
+                            {% if selected_student_id == student['user_id'] %}selected{% endif %}
+                        >
+                            {{ student['full_name'] }} — {{ student['student_number'] }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="academic-record-field">
+                <label for="filter-course">Course</label>
+                <select id="filter-course" name="course_id">
+                    <option value="">All courses</option>
+                    {% for course in courses %}
+                        <option
+                            value="{{ course['course_id'] }}"
+                            {% if selected_course_id == course['course_id'] %}selected{% endif %}
+                        >
+                            {{ course['course_code'] }} — {{ course['title'] }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="academic-record-field">
+                <label for="filter-semester">Semester</label>
+                <select id="filter-semester" name="semester_id">
+                    <option value="">All semesters</option>
+                    {% for semester in semesters %}
+                        <option
+                            value="{{ semester['semester_id'] }}"
+                            {% if selected_semester_id == semester['semester_id'] %}selected{% endif %}
+                        >
+                            {{ semester['code'] }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="academic-record-field">
+                <label for="filter-status">Result</label>
+                <select id="filter-status" name="status">
+                    <option value="ALL" {% if status_filter == 'ALL' %}selected{% endif %}>All results</option>
+                    <option value="PASSED" {% if status_filter == 'PASSED' %}selected{% endif %}>Passed</option>
+                    <option value="FAILED" {% if status_filter == 'FAILED' %}selected{% endif %}>Failed</option>
+                </select>
+            </div>
+
+            <button type="submit" class="academic-record-primary-button">
+                Apply Filters
+            </button>
+
+            <a
+                href="{{ url_for('admin.academic_records') }}"
+                class="academic-record-reset-button"
+            >
+                Reset
+            </a>
+        </form>
+
+        <div class="academic-records-table-container">
+            <table class="academic-records-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Student Number</th>
+                        <th>Course</th>
+                        <th>Semester</th>
+                        <th>Result</th>
+                        <th>Completion Date</th>
+                        <th>Record ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                        <tr>
+                            <td>
+                                <strong>{{ record['student_name'] }}</strong>
+                                <small>{{ record['student_email'] }}</small>
+                            </td>
+                            <td>{{ record['student_number'] }}</td>
+                            <td>
+                                <strong>{{ record['course_code'] }}</strong>
+                                <small>{{ record['course_title'] }}</small>
+                            </td>
+                            <td>
+                                {{ record['semester_name'] }}
+                                <small>{{ record['semester_code'] }}</small>
+                            </td>
+                            <td>
+                                {% if record['completion_status'] == 'PASSED' %}
+                                    <span class="academic-result-badge passed">PASSED</span>
+                                {% else %}
+                                    <span class="academic-result-badge failed">FAILED</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ record['completed_at'][:10] if record['completed_at'] else '—' }}</td>
+                            <td>#{{ record['completion_id'] }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="academic-records-no-results">
+                                No academic records match the selected filters.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if records|length == 300 %}
+            <p class="academic-records-result-note">
+                Showing the latest 300 matching attempts. Apply filters to narrow the results.
+            </p>
+        {% endif %}
+    </section>
+
+
+    <div class="academic-records-policy-note">
+        <strong>Prerequisite rule:</strong>
+        A student satisfies a prerequisite when at least one PASSED attempt exists
+        for the required course. FAILED attempts are retained as academic history
+        and do not satisfy the prerequisite. These are simulated project records,
+        not official university grades.
+    </div>
+
+</div>
+
+{% endblock %}

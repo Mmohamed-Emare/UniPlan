@@ -257,3 +257,26 @@ instance/
 # Local-only machine inventory snapshots
 /docs/phase-3/working/notes/audit/UniPlan_File_Inventory.txt
 /docs/phase-3/working/notes/audit/UniPlan_File_Inventory_ROOT_20261121.txt
+
+.env
+.venv/
+__pycache__/
+*.pyc
+# Local development files
+/.vscode/
+/backups/
+
+# Local runtime data
+/instance/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+/.vscode/
+/backups/

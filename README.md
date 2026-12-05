@@ -1,87 +1,123 @@
 # UniPlan
-### Intelligent Academic Planning and Student Productivity Platform
+### Smart University Planner with AI Study Lab
 
-**Course:** CSAI 203 – Software Engineering  
-**Institution:** Zewail City of Science and Technology  
-**Project Type:** Individual Project  
-**Current Deliverable:** Phase 3 – Software Design
+**Course:** CSAI 203 – Introduction to Software Engineering
+
+**Institution:** Zewail City of Science and Technology
+
+**Project Type:** Individual Project (TA-approved)
+
+**Current Deliverable:** Phase 4 – Core Functionality Prototype
+
+**Development Stack:** Python, Flask, SQLite, HTML, CSS, JavaScript, Jinja
 
 ---
 
 ## 1. Project Overview
 
-UniPlan is an academic planning and student productivity platform designed to help students organize their academic activities, plan course schedules, monitor GPA, and manage their personal study routines.
+UniPlan is a web-based academic planning and student productivity
+prototype designed to help students organize academic activities,
+manage personal tasks, plan course schedules, and monitor academic
+performance.
 
-The project aims to bring essential academic planning and productivity features together in one organized platform.
+The system uses simulated university data and is intended for
+academic demonstration. It does not connect to live university
+systems or modify official student records.
 
-## 2. Main Modules
+## 2. Implemented Core Functionality
 
-- **Identity and Access Management:** User accounts, authentication, and role-based access.
-- **Academic Catalogue and GPA:** Academic course information and GPA calculation.
-- **Course Planning and Timetable:** Course selection, prerequisite validation, conflict detection, and timetable planning.
-- **Study Planning and Productivity:** Personal study planning, goals, routines, and progress tracking.
-- **AI Study Lab:** An optional, provider-neutral module for study assistance using user-provided learning materials.
+The Phase 4 prototype focuses on ten functional requirements
+from the original SRS baseline.
 
-## 3. Technology Stack
+| Requirement | Functionality |
+|---|---|
+| FR-02 | Authentication and Role-Based Access |
+| FR-04 | Mock Course Catalogue Management |
+| FR-05 | Personal Course Selection |
+| FR-06 | Prerequisite and Capacity Validation |
+| FR-07 | Timetable Option Generation |
+| FR-08 | Schedule Lab Comparison and Selection |
+| FR-10 | Assignment Brief Management |
+| FR-11 | Student Assignment Information |
+| FR-12 | Final Assignment Submission and Receipt |
+| FR-13 | Personal Academic Task Tracking |
+
+An additional GPA Calculator capability was implemented and tested
+as FR-21, based on the Phase 3 SRS Alignment Addendum.
+
+### Additional Implemented Capability
+
+**GPA Calculator – FR-21**
+
+- Numeric grade entry.
+- Letter grade entry.
+- Grade-point conversion.
+- Semester GPA calculation.
+- Cumulative GPA calculation.
+- GPA entry creation, update, and removal.
+
+### Scope Limitations
+
+The following features are not claimed as fully implemented in
+the Phase 4 core prototype:
+
+- Complete calendar and study-session integration.
+- Personalized study-plan generation.
+- Missed-session recovery.
+- Reminder management.
+- Full AI Study Lab processing and quiz generation.
+
+These remain outside the currently demonstrated core feature set.
+
+## 3. Main Application Modules
+
+- **Authentication:** Shared sign-in and role-based access.
+- **Academic Management:** Course catalogue, academic records,
+  prerequisites, and course offerings.
+- **Course Planning:** Personal course selection and timetable
+  generation.
+- **GPA Calculator:** Numeric and letter-grade academic calculations.
+- **Assignment Management:** Staff assignment creation and student
+  final-file submission.
+- **Personal Tasks:** Student-owned task creation and status tracking.
+- **Administration:** Mock academic data and demo-account management.
+
+## 4. Technology Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | HTML, CSS, JavaScript |
-| Backend | Python, Flask, Jinja |
+| Frontend | HTML5, CSS3, JavaScript |
+| Templates | Jinja |
+| Backend | Python, Flask |
 | Database | SQLite |
 | Architecture | Modular Monolith, MVC |
-| Design Diagrams | diagrams.net (draw.io) |
+| Version Control | Git and GitHub |
+| Design Diagrams | diagrams.net |
 
-## 4. Phase 3 Submission Contents
+## 5. Project Structure
 
-The complete Phase 3 submission package is available in:
-
-`docs/phase-3/submission/UniPlan_Phase3_Submission/`
-
-Main deliverables:
-
-- [Design Document – PDF](docs/phase-3/submission/UniPlan_Phase3_Submission/UniPlan_Phase3_Design_Document.pdf)
-- [Design Document – DOCX](docs/phase-3/submission/UniPlan_Phase3_Submission/UniPlan_Phase3_Design_Document.docx)
-- [Submission README](docs/phase-3/submission/UniPlan_Phase3_Submission/README_Submission.txt)
-
-The package also includes:
-
-- System architecture diagram.
-- Detailed UML class diagram.
-- Entity Relationship Diagram (ERD).
-- Seven sequence diagrams.
-- Database SQL schema and data dictionary.
-- UI wireframes and design previews.
-- Supporting design notes and reference documents.
-
-Open `.drawio` files using [diagrams.net](https://app.diagrams.net/).
-
-## 5. Architecture and Data Scope
-
-UniPlan is designed as a modular monolithic application following the MVC architectural pattern.
-
-The design uses simulated academic data. It does not claim integration with Zewail City's live systems, modification of official student records, or actual course registration.
-
-The GPA calculator follows a generic 4.0-scale project convention; it should not be interpreted as an official university grading policy.
-
-## 6. Design Status and Limitations
-
-This repository contains the Phase 3 design deliverables. It does **not** represent a completed or deployed application.
-
-Some design items remain subject to confirmation:
-
-- Proposed H-08 entities require TA approval.
-- M-16 optional entities depend on confirmation of the approved project scope.
-- The AI Study Lab is optional; no live external AI provider integration is claimed.
-- The included SQLite validation log records 33 PASS results. The validator script is not included in the submission package.
-- No application runtime or performance results are claimed.
-
-The SRS v1.2 and Addendum v1.3 documents are included as reference material for design traceability, not as a resubmission of Phase 2.
-
-## 7. Project Purpose
-
-The purpose of this project is to apply software engineering principles to the analysis and design of a practical academic planning platform, producing structured requirements, architecture, UML models, database design, and interface wireframes.
-
----
-
-**UniPlan – CSAI 203 Software Engineering Project**
+```text
+UniPlan/
+│
+├── app/
+│   ├── blueprints/
+│   ├── database/
+│   ├── models/
+│   ├── services/
+│   ├── static/
+│   ├── templates/
+│   └── __init__.py
+│
+├── docs/
+│   ├── phase-2/
+│   └── phase-3/
+│
+├── migrations/
+├── scripts/
+├── tests/
+├── deployment/
+│
+├── run.py
+├── requirements.txt
+├── README.md
+└── .gitignore

@@ -1,0 +1,338 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Course Prerequisites | UniPlan
+{% endblock %}
+
+{% block head_extra %}
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/admin_courses.css') }}"
+    >
+{% endblock %}
+
+
+{% block content %}
+
+<div class="admin-courses-page">
+
+    <header class="catalog-header">
+
+        <div>
+            <p class="catalog-eyebrow">ACADEMIC CONFIGURATION</p>
+
+            <h1>Course Prerequisites</h1>
+
+            <p>
+                Manage the courses that students must successfully
+                complete before selecting this course.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('admin.course_catalog') }}"
+            class="catalog-back-link"
+        >
+            ← Back to Course Catalogue
+        </a>
+
+    </header>
+
+
+    <section class="component-course-summary">
+
+        <div>
+            <span>Course</span>
+
+            <strong>
+                {{ course['course_code'] }} — {{ course['title'] }}
+            </strong>
+        </div>
+
+        <div>
+            <span>Credits</span>
+            <strong>{{ course['credits'] }}</strong>
+        </div>
+
+        <div>
+            <span>Course Status</span>
+
+            {% if course['is_active'] %}
+                <span class="catalog-status active">Active</span>
+            {% else %}
+                <span class="catalog-status inactive">Inactive</span>
+            {% endif %}
+        </div>
+
+    </section>
+
+
+    <section class="catalog-stats">
+
+        <article>
+            <span>Total Prerequisites</span>
+            <strong>{{ total_prerequisites }}</strong>
+        </article>
+
+        <article>
+            <span>Active Prerequisites</span>
+            <strong>{{ active_prerequisites }}</strong>
+        </article>
+
+        <article>
+            <span>Inactive Prerequisites</span>
+            <strong>{{ inactive_prerequisites }}</strong>
+        </article>
+
+    </section>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="catalog-flashes">
+
+                {% for category, message in messages %}
+                    <div class="catalog-flash {{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    <section class="catalog-panel">
+
+        <div class="catalog-panel-heading">
+            <div>
+                <p class="catalog-eyebrow">NEW RELATIONSHIP</p>
+                <h2>Add Prerequisite</h2>
+
+                <p>
+                    Select a course that must be passed before students
+                    can take {{ course['course_code'] }}.
+                </p>
+            </div>
+        </div>
+
+
+        {% if available_courses %}
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'admin.create_course_prerequisite',
+                    course_id=course['course_id']
+                ) }}"
+                class="prerequisite-create-form"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="catalog-field">
+
+                    <label for="prerequisite_course_id">
+                        Prerequisite Course
+                    </label>
+
+                    <select
+                        id="prerequisite_course_id"
+                        name="prerequisite_course_id"
+                        required
+                    >
+
+                        <option value="">
+                            Select a prerequisite course
+                        </option>
+
+                        {% for available in available_courses %}
+
+                            <option value="{{ available['course_id'] }}">
+
+                                {{ available['course_code'] }}
+                                — {{ available['title'] }}
+
+                                {% if not available['is_active'] %}
+                                    (Inactive)
+                                {% endif %}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="catalog-primary-button"
+                >
+                    Add Prerequisite
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="catalog-empty prerequisite-empty">
+                No additional courses are available to add as prerequisites.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="catalog-panel">
+
+        <div class="catalog-panel-heading">
+
+            <div>
+                <p class="catalog-eyebrow">EXISTING RELATIONSHIPS</p>
+
+                <h2>Current Prerequisites</h2>
+
+                <p>
+                    These are the courses that must have a PASSED academic
+                    record before this course can be selected.
+                </p>
+            </div>
+
+        </div>
+
+
+        {% if prerequisites %}
+
+            <div class="catalog-table-wrapper">
+
+                <table class="catalog-table">
+
+                    <thead>
+                        <tr>
+                            <th>Course Code</th>
+                            <th>Course Title</th>
+                            <th>Credits</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for prerequisite in prerequisites %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ prerequisite['course_code'] }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ prerequisite['title'] }}
+                                </td>
+
+                                <td>
+                                    {{ prerequisite['credits'] }}
+                                </td>
+
+                                <td>
+
+                                    {% if prerequisite['is_active'] %}
+                                        <span class="catalog-status active">
+                                            Active
+                                        </span>
+                                    {% else %}
+                                        <span class="catalog-status inactive">
+                                            Inactive
+                                        </span>
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'admin.remove_course_prerequisite',
+                                            course_id=course['course_id'],
+                                            prerequisite_course_id=prerequisite['prerequisite_course_id']
+                                        ) }}"
+                                        class="prerequisite-remove-form"
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="prerequisite-remove-button"
+                                        >
+                                            Remove
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="catalog-empty prerequisite-empty">
+                No prerequisite courses are currently assigned to this course.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="prerequisite-information">
+
+        <h3>How Prerequisite Validation Works</h3>
+
+        <p>
+            A student satisfies a prerequisite only when the corresponding
+            course has a PASSED completion record.
+        </p>
+
+        <p>
+            Removing a prerequisite changes future prerequisite validation.
+            It does not delete or modify student academic records.
+        </p>
+
+        <p>
+            UniPlan prevents self-references, duplicate relationships,
+            and prerequisite cycles.
+        </p>
+
+    </section>
+
+</div>
+
+{% endblock %}

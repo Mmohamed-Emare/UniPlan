@@ -1,0 +1,462 @@
+
+{% extends "base.html" %}
+
+{% block title %}Teaching Staff Workspace | UniPlan{% endblock %}
+
+{% block head_extra %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/assignments.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="assignment-page">
+
+    <!-- ================================================== -->
+    <!-- PAGE HEADER -->
+    <!-- ================================================== -->
+
+    <section class="assignment-hero">
+        <p class="assignment-eyebrow">EMARA UNIVERSITY</p>
+
+        <h1>Teaching Staff Workspace</h1>
+
+        <p>
+            Welcome, {{ full_name }}.
+            Manage coursework and review student submissions.
+        </p>
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- ASSIGNED SECTIONS -->
+    <!-- ================================================== -->
+
+    <section class="assignment-panel">
+
+        <h2>My Assigned Sections</h2>
+
+        {% if assigned_sections %}
+
+            <div class="staff-section-grid">
+
+                {% for section in assigned_sections %}
+
+                    <article class="staff-section-card">
+
+                        <span>{{ section.staff_role }}</span>
+
+                        <h3>{{ section.course_code }}</h3>
+
+                        <p>{{ section.course_title }}</p>
+
+                        <div>
+                            {{ section.semester_name }}
+                            · Section {{ section.section_code }}
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="assignment-empty compact">
+
+                <h3>No assigned sections</h3>
+
+                <p>
+                    Contact the administrator if you believe
+                    this is incorrect.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- CREATE ASSIGNMENT -->
+    <!-- ================================================== -->
+
+    <section class="assignment-panel">
+
+        <h2>Create an Assignment</h2>
+
+        <p class="assignment-muted">
+            You can create an assignment only for a course and
+            semester in which you have an assigned section.
+        </p>
+
+        {% if assigned_sections %}
+
+            <form
+                method="POST"
+                action="{{ url_for('assignments.create_assignment') }}"
+                class="assignment-form"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="assignment-form-grid">
+
+                    <!-- COURSE AND SECTION -->
+
+                    <div class="form-full">
+
+                        <label for="course_id">
+                            Course and Section
+                        </label>
+
+                        <select
+                            id="course_id"
+                            name="course_id"
+                            required
+                        >
+
+                            <option value="">
+                                Select an assigned course
+                            </option>
+
+                            {% for section in assigned_sections %}
+
+                                <option
+                                    value="{{ section.course_id }}"
+                                    data-semester="{{ section.semester_id }}"
+                                >
+                                    {{ section.course_code }}
+                                    — {{ section.course_title }}
+                                    ({{ section.semester_name }},
+                                    Section {{ section.section_code }})
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- SEMESTER -->
+
+                    <div>
+
+                        <label for="semester_id">
+                            Semester
+                        </label>
+
+                        <select
+                            id="semester_id"
+                            name="semester_id"
+                            required
+                        >
+
+                            <option value="">
+                                Select semester
+                            </option>
+
+                            {% for section in assigned_sections %}
+
+                                {% if loop.first or
+                                    section.semester_id !=
+                                    assigned_sections[loop.index0 - 1].semester_id %}
+
+                                    <option value="{{ section.semester_id }}">
+                                        {{ section.semester_name }}
+                                    </option>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ASSIGNMENT TITLE -->
+
+                    <div class="form-full">
+
+                        <label for="title">
+                            Assignment Title
+                        </label>
+
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            maxlength="160"
+                            required
+                            placeholder="e.g. Database Design Project"
+                        >
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+
+                    <div class="form-full">
+
+                        <label for="description">
+                            Instructions
+                        </label>
+
+                        <textarea
+                            id="description"
+                            name="description"
+                            rows="5"
+                            maxlength="5000"
+                            placeholder="Describe the assignment requirements..."
+                        ></textarea>
+
+                    </div>
+
+
+                    <!-- DEADLINE -->
+
+                    <div>
+
+                        <label for="due_at">
+                            Submission Deadline
+                        </label>
+
+                        <input
+                            type="datetime-local"
+                            id="due_at"
+                            name="due_at"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- ALLOWED FILE TYPES -->
+
+                    <div>
+
+                        <label for="allowed_extensions">
+                            Allowed Extensions
+                        </label>
+
+                        <input
+                            type="text"
+                            id="allowed_extensions"
+                            name="allowed_extensions"
+                            value="pdf,docx,zip"
+                            required
+                            placeholder="pdf,docx,zip"
+                        >
+
+                    </div>
+
+
+                    <!-- MAXIMUM FILE SIZE -->
+
+                    <div>
+
+                        <label for="max_file_size_mb">
+                            Maximum File Size (MB)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="max_file_size_mb"
+                            name="max_file_size_mb"
+                            min="1"
+                            max="50"
+                            value="10"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="assignment-primary-button"
+                >
+                    Create Assignment
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="assignment-empty compact">
+
+                <h3>Assignment creation unavailable</h3>
+
+                <p>
+                    You need an assigned section before creating
+                    an assignment.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- ASSIGNMENTS AND SUBMISSIONS -->
+    <!-- ================================================== -->
+
+    <section class="assignment-panel">
+
+        <h2>Assignments and Submissions</h2>
+
+        {% if assignments %}
+
+            <div class="assignment-list">
+
+                {% for assignment in assignments %}
+
+                    <article class="assignment-card">
+
+                        <div class="assignment-card-main">
+
+                            <span class="assignment-course-code">
+                                {{ assignment.course_code }}
+                            </span>
+
+                            <h3>{{ assignment.title }}</h3>
+
+                            <p>{{ assignment.course_title }}</p>
+
+                            <div class="assignment-meta">
+
+                                <span>
+                                    {{ assignment.semester_name }}
+                                </span>
+
+                                <span>
+                                    Due: {{ assignment.due_at }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="assignment-card-side">
+
+                            <span class="assignment-status submitted">
+                                {{ assignment.submission_count }}
+                                submission(s)
+                            </span>
+
+                            <a
+                                class="assignment-primary-button"
+                                href="{{ url_for(
+                                    'assignments.staff_assignment_detail',
+                                    assignment_id=assignment.assignment_id
+                                ) }}"
+                            >
+                                Review Submissions
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="assignment-empty compact">
+
+                <h3>No assignments created yet</h3>
+
+                <p>
+                    Your assignments will appear here after
+                    you create them.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- SIGN OUT -->
+    <!-- ================================================== -->
+
+    <form
+        method="POST"
+        action="{{ url_for('auth.logout') }}"
+        class="site-nav-logout-form"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <button
+            type="submit"
+            class="assignment-secondary-button"
+        >
+            Sign Out
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+(function () {
+
+    const courseSelect = document.getElementById("course_id");
+    const semesterSelect = document.getElementById("semester_id");
+
+    if (!courseSelect || !semesterSelect) {
+        return;
+    }
+
+    courseSelect.addEventListener("change", function () {
+
+        const selectedOption =
+            courseSelect.selectedOptions[0];
+
+        if (!selectedOption) {
+            semesterSelect.value = "";
+            return;
+        }
+
+        const semesterId =
+            selectedOption.dataset.semester;
+
+        if (semesterId) {
+            semesterSelect.value = semesterId;
+        }
+
+    });
+
+})();
+</script>
+
+{% endblock %}

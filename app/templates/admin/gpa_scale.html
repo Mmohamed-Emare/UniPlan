@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+
+{% block title %}UniPlan | GPA Scale Management{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/admin_courses.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-courses-page">
+
+    <header class="catalog-header">
+
+        <div>
+            <p class="catalog-eyebrow">ACADEMIC CONFIGURATION</p>
+            <h1>GPA Scale Management</h1>
+            <p>
+                Configure numeric grade ranges and their corresponding GPA points.
+            </p>
+        </div>
+
+        <div class="catalog-header-actions">
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="catalog-back-link">
+                ← Admin Dashboard
+            </a>
+
+            <a href="{{ url_for('admin.course_catalog') }}"
+               class="catalog-back-link">
+                Course Catalogue
+            </a>
+
+        </div>
+
+    </header>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="catalog-flashes">
+                {% for category, message in messages %}
+                    <div class="catalog-flash {{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    <section class="catalog-panel">
+
+        <div class="catalog-panel-heading">
+            <div>
+                <p class="catalog-eyebrow">GRADING POLICY</p>
+                <h2>Scale Configuration</h2>
+            </div>
+        </div>
+
+        <p>
+            Numeric ranges must not overlap. Changes to grade points
+            affect GPA calculations for existing entries using that grade.
+        </p>
+
+        <p>
+            The demo scale is illustrative only. It is not an official
+            EMARA University grading policy.
+        </p>
+
+        {% if not grade_scales %}
+
+            <form
+                method="POST"
+                action="{{ url_for('admin.load_demo_gpa_scale') }}"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button
+                    type="submit"
+                    class="catalog-primary-button"
+                >
+                    Load Demo 4.0 GPA Scale
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="catalog-panel">
+
+        <div class="catalog-panel-heading">
+            <div>
+                <p class="catalog-eyebrow">NEW GRADE RANGE</p>
+                <h2>Create Grade</h2>
+            </div>
+        </div>
+
+
+        <form
+            method="POST"
+            action="{{ url_for('admin.create_gpa_scale') }}"
+            class="catalog-form"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="catalog-form-grid">
+
+                <div class="catalog-field">
+                    <label>Letter Grade</label>
+                    <input
+                        type="text"
+                        name="letter_grade"
+                        maxlength="10"
+                        placeholder="A"
+                        required
+                    >
+                </div>
+
+                <div class="catalog-field">
+                    <label>Minimum Score</label>
+                    <input
+                        type="number"
+                        name="min_score"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        placeholder="90"
+                        required
+                    >
+                </div>
+
+                <div class="catalog-field">
+                    <label>Maximum Score</label>
+                    <input
+                        type="number"
+                        name="max_score"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        placeholder="100"
+                        required
+                    >
+                </div>
+
+                <div class="catalog-field">
+                    <label>Grade Points</label>
+                    <input
+                        type="number"
+                        name="grade_points"
+                        min="0"
+                        step="0.01"
+                        placeholder="4.00"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <button
+                type="submit"
+                class="catalog-primary-button"
+            >
+                Add Grade Range
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <section class="catalog-panel">
+
+        <div class="catalog-panel-heading">
+
+            <div>
+                <p class="catalog-eyebrow">EXISTING CONFIGURATION</p>
+                <h2>Configured Grade Scale</h2>
+            </div>
+
+            <span class="semester-count">
+                {{ grade_scales|length }} grades
+            </span>
+
+        </div>
+
+
+        <div class="gpa-admin-scale-list">
+
+            {% for grade in grade_scales %}
+
+                <article class="gpa-admin-scale-card">
+
+                    <div class="gpa-admin-scale-heading">
+
+                        <div>
+                            <strong>{{ grade['letter_grade'] }}</strong>
+                            <span>
+                                Used by {{ grade['usage_count'] }} GPA record(s)
+                            </span>
+                        </div>
+
+                        <span class="catalog-status active">
+                            {{ "%.2f"|format(grade['grade_points']) }} Points
+                        </span>
+
+                    </div>
+
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'admin.update_gpa_scale',
+                            grade_scale_id=grade['grade_scale_id']
+                        ) }}"
+                        class="gpa-scale-edit-form"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <div class="catalog-field">
+                            <label>Letter Grade</label>
+                            <input
+                                type="text"
+                                name="letter_grade"
+                                maxlength="10"
+                                value="{{ grade['letter_grade'] }}"
+                                required
+                            >
+                        </div>
+
+                        <div class="catalog-field">
+                            <label>Minimum Score</label>
+                            <input
+                                type="number"
+                                name="min_score"
+                                min="0"
+                                max="100"
+                                step="0.01"
+                                value="{{ grade['min_score'] }}"
+                                required
+                            >
+                        </div>
+
+                        <div class="catalog-field">
+                            <label>Maximum Score</label>
+                            <input
+                                type="number"
+                                name="max_score"
+                                min="0"
+                                max="100"
+                                step="0.01"
+                                value="{{ grade['max_score'] }}"
+                                required
+                            >
+                        </div>
+
+                        <div class="catalog-field">
+                            <label>Grade Points</label>
+                            <input
+                                type="number"
+                                name="grade_points"
+                                min="0"
+                                step="0.01"
+                                value="{{ grade['grade_points'] }}"
+                                required
+                            >
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="catalog-primary-button"
+                        >
+                            Save Changes
+                        </button>
+
+                    </form>
+
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'admin.delete_gpa_scale',
+                            grade_scale_id=grade['grade_scale_id']
+                        ) }}"
+                        class="gpa-scale-delete-form"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <button
+                            type="submit"
+                            class="prerequisite-remove-button"
+                            {% if grade['usage_count'] > 0 %}disabled{% endif %}
+                        >
+                            Delete Grade
+                        </button>
+
+                        {% if grade['usage_count'] > 0 %}
+                            <small>
+                                This grade is linked to saved GPA records
+                                and cannot be deleted.
+                            </small>
+                        {% endif %}
+
+                    </form>
+
+                </article>
+
+            {% else %}
+
+                <div class="catalog-empty">
+                    No grade ranges have been configured.
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,481 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Course Components | UniPlan
+{% endblock %}
+
+{% block head_extra %}
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/admin_courses.css') }}"
+    >
+{% endblock %}
+
+
+{% block content %}
+
+<div class="admin-courses-page">
+
+    <header class="catalog-header">
+
+        <div>
+            <p class="catalog-eyebrow">ACADEMIC CONFIGURATION</p>
+
+            <h1>Course Components</h1>
+
+            <p>
+                Manage lecture, lab, and tutorial components for
+                {{ course['course_code'] }}.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('admin.course_catalog') }}"
+            class="catalog-back-link"
+        >
+            ← Back to Course Catalogue
+        </a>
+
+    </header>
+
+
+    <section class="component-course-summary">
+
+        <div>
+            <span>Course</span>
+            <strong>
+                {{ course['course_code'] }} — {{ course['title'] }}
+            </strong>
+        </div>
+
+        <div>
+            <span>Credits</span>
+            <strong>{{ course['credits'] }}</strong>
+        </div>
+
+        <div>
+            <span>Course Status</span>
+
+            {% if course['is_active'] %}
+                <span class="catalog-status active">Active</span>
+            {% else %}
+                <span class="catalog-status inactive">Inactive</span>
+            {% endif %}
+        </div>
+
+    </section>
+
+
+    <section class="catalog-stats">
+
+        <article>
+            <span>Total Components</span>
+            <strong>{{ total_components }}</strong>
+        </article>
+
+        <article>
+            <span>Required Components</span>
+            <strong>{{ required_components }}</strong>
+        </article>
+
+        <article>
+            <span>Sections Using Components</span>
+            <strong>{{ total_linked_sections }}</strong>
+        </article>
+
+    </section>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="catalog-flashes">
+
+                {% for category, message in messages %}
+                    <div class="catalog-flash {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    <section class="catalog-panel">
+
+        <div class="catalog-panel-heading">
+            <div>
+                <p class="catalog-eyebrow">NEW COMPONENT</p>
+                <h2>Add Course Component</h2>
+
+                <p>
+                    Add a lecture, laboratory, or tutorial component
+                    to this course.
+                </p>
+            </div>
+        </div>
+
+
+        <form
+            method="POST"
+            action="{{ url_for(
+                'admin.create_course_component',
+                course_id=course['course_id']
+            ) }}"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="catalog-form-grid">
+
+                <div class="catalog-field">
+                    <label for="new_component_code">
+                        Component Code
+                    </label>
+
+                    <input
+                        type="text"
+                        id="new_component_code"
+                        name="component_code"
+                        maxlength="30"
+                        placeholder="Example: LEC"
+                        required
+                    >
+                </div>
+
+
+                <div class="catalog-field">
+                    <label for="new_component_name">
+                        Component Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="new_component_name"
+                        name="component_name"
+                        maxlength="150"
+                        placeholder="Example: Main Lecture"
+                        required
+                    >
+                </div>
+
+
+                <div class="catalog-field">
+                    <label for="new_component_type">
+                        Component Type
+                    </label>
+
+                    <select
+                        id="new_component_type"
+                        name="component_type"
+                        required
+                    >
+                        <option value="">Select Type</option>
+                        <option value="LECTURE">Lecture</option>
+                        <option value="LAB">Laboratory</option>
+                        <option value="TUTORIAL">Tutorial</option>
+                    </select>
+                </div>
+
+
+                <div class="catalog-field">
+                    <label for="new_display_order">
+                        Display Order
+                    </label>
+
+                    <input
+                        type="number"
+                        id="new_display_order"
+                        name="display_order"
+                        min="1"
+                        value="1"
+                        required
+                    >
+                </div>
+
+            </div>
+
+
+            <label class="component-required-option">
+                <input
+                    type="checkbox"
+                    name="is_required"
+                    value="1"
+                    checked
+                >
+
+                <span>
+                    This component is required for the course.
+                </span>
+            </label>
+
+
+            <button
+                type="submit"
+                class="catalog-primary-button"
+            >
+                Add Component
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <section class="catalog-panel">
+
+        <div class="catalog-panel-heading">
+            <div>
+                <p class="catalog-eyebrow">EXISTING COMPONENTS</p>
+                <h2>Component Catalogue</h2>
+
+                <p>
+                    Edit component information while preserving
+                    existing component relationships.
+                </p>
+            </div>
+        </div>
+
+
+        {% if components %}
+
+            <div class="component-list">
+
+                {% for component in components %}
+
+                    <article class="component-card">
+
+                        <div class="component-card-heading">
+
+                            <div>
+                                <span class="component-code">
+                                    {{ component['component_code'] }}
+                                </span>
+
+                                <h3>
+                                    {{ component['component_name'] }}
+                                </h3>
+
+                                <p>
+                                    Component ID:
+                                    {{ component['component_id'] }}
+                                </p>
+                            </div>
+
+
+                            <div class="component-card-badges">
+
+                                <span class="component-type-badge">
+                                    {{ component['component_type'] }}
+                                </span>
+
+                                {% if component['is_required'] %}
+                                    <span class="component-required-badge">
+                                        Required
+                                    </span>
+                                {% else %}
+                                    <span class="component-optional-badge">
+                                        Optional
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="component-usage">
+
+                            <span>
+                                Linked Sections:
+                                <strong>
+                                    {{ component['linked_section_count'] }}
+                                </strong>
+                            </span>
+
+                            {% if component['linked_section_count'] > 0 %}
+                                <span class="component-protected-note">
+                                    Linked component
+                                </span>
+                            {% else %}
+                                <span class="component-editable-note">
+                                    No linked sections
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+
+                        <form
+                            method="POST"
+                            action="{{ url_for(
+                                'admin.update_course_component',
+                                course_id=course['course_id'],
+                                component_id=component['component_id']
+                            ) }}"
+                            class="component-edit-form"
+                        >
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}"
+                            >
+
+
+                            <div class="catalog-form-grid">
+
+                                <div class="catalog-field">
+                                    <label for="component_code_{{ component['component_id'] }}">
+                                        Component Code
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="component_code_{{ component['component_id'] }}"
+                                        name="component_code"
+                                        maxlength="30"
+                                        value="{{ component['component_code'] }}"
+                                        required
+                                    >
+                                </div>
+
+
+                                <div class="catalog-field">
+                                    <label for="component_name_{{ component['component_id'] }}">
+                                        Component Name
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="component_name_{{ component['component_id'] }}"
+                                        name="component_name"
+                                        maxlength="150"
+                                        value="{{ component['component_name'] }}"
+                                        required
+                                    >
+                                </div>
+
+
+                                <div class="catalog-field">
+                                    <label for="component_type_{{ component['component_id'] }}">
+                                        Component Type
+                                    </label>
+
+                                    <select
+                                        id="component_type_{{ component['component_id'] }}"
+                                        name="component_type"
+                                        required
+                                        {% if component['linked_section_count'] > 0 %}
+                                            disabled
+                                        {% endif %}
+                                    >
+                                        <option
+                                            value="LECTURE"
+                                            {% if component['component_type'] == 'LECTURE' %}selected{% endif %}
+                                        >
+                                            Lecture
+                                        </option>
+
+                                        <option
+                                            value="LAB"
+                                            {% if component['component_type'] == 'LAB' %}selected{% endif %}
+                                        >
+                                            Laboratory
+                                        </option>
+
+                                        <option
+                                            value="TUTORIAL"
+                                            {% if component['component_type'] == 'TUTORIAL' %}selected{% endif %}
+                                        >
+                                            Tutorial
+                                        </option>
+                                    </select>
+
+                                    {% if component['linked_section_count'] > 0 %}
+                                        <small>
+                                            Type is locked because sections
+                                            are linked to this component.
+                                        </small>
+                                    {% endif %}
+                                </div>
+
+
+                                <div class="catalog-field">
+                                    <label for="display_order_{{ component['component_id'] }}">
+                                        Display Order
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="display_order_{{ component['component_id'] }}"
+                                        name="display_order"
+                                        min="1"
+                                        value="{{ component['display_order'] }}"
+                                        required
+                                    >
+                                </div>
+
+                            </div>
+
+
+                            <label class="component-required-option">
+
+                                <input
+                                    type="checkbox"
+                                    name="is_required"
+                                    value="1"
+                                    {% if component['is_required'] %}checked{% endif %}
+                                    {% if component['linked_section_count'] > 0 %}disabled{% endif %}
+                                >
+
+                                <span>
+                                    This component is required for the course.
+                                </span>
+
+                            </label>
+
+
+                            {% if component['linked_section_count'] > 0 %}
+                                <p class="component-protection-message">
+                                    Required status is locked while sections
+                                    are linked to this component.
+                                </p>
+                            {% endif %}
+
+
+                            <button
+                                type="submit"
+                                class="catalog-primary-button"
+                            >
+                                Save Changes
+                            </button>
+
+                        </form>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="catalog-empty component-empty">
+                No components have been added to this course yet.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

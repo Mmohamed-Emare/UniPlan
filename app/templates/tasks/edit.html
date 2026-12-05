@@ -1,0 +1,202 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Personal Task | EMARA University{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/tasks.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="tasks-page">
+
+    <header class="tasks-hero">
+        <div>
+            <p class="tasks-eyebrow">STUDENT PRODUCTIVITY</p>
+            <h1>Edit Personal Task</h1>
+            <p>Update the task details and track its current status.</p>
+        </div>
+
+        <a href="{{ url_for('tasks.index') }}" class="tasks-back-link">
+            ← Back to Tasks
+        </a>
+    </header>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="tasks-messages">
+                {% for category, message in messages %}
+                    <div class="tasks-message {{ category }}" role="status">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    <section class="tasks-panel">
+
+        <div class="tasks-panel-heading">
+            <div>
+                <p class="tasks-eyebrow">TASK DETAILS</p>
+                <h2>Update {{ task.title }}</h2>
+            </div>
+        </div>
+
+
+        <form
+            method="POST"
+            action="{{ url_for('tasks.edit', task_id=task.task_id) }}"
+            class="tasks-form"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="tasks-form-grid">
+
+                <div class="tasks-field full-width">
+                    <label for="task-title">Task Title</label>
+                    <input
+                        id="task-title"
+                        type="text"
+                        name="title"
+                        maxlength="150"
+                        value="{{ task.title }}"
+                        required
+                    >
+                </div>
+
+
+                <div class="tasks-field">
+                    <label for="task-course">Related Course (Optional)</label>
+
+                    <select id="task-course" name="course_id">
+                        <option value="">General task — no course</option>
+
+                        {% for course in courses %}
+                            <option
+                                value="{{ course.course_id }}"
+                                {% if task.course_id == course.course_id %}selected{% endif %}
+                            >
+                                {{ course.course_code }} — {{ course.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <div class="tasks-field">
+                    <label for="task-due">Due Date (Optional)</label>
+                    <input
+                        id="task-due"
+                        type="date"
+                        name="due_at"
+                        value="{{ task.due_at[:10] if task.due_at else '' }}"
+                    >
+                </div>
+
+
+                <div class="tasks-field">
+                    <label for="task-priority">Priority</label>
+
+                    <select id="task-priority" name="priority" required>
+                        <option value="LOW"
+                            {% if task.priority == 'LOW' %}selected{% endif %}>
+                            Low
+                        </option>
+
+                        <option value="MEDIUM"
+                            {% if task.priority == 'MEDIUM' %}selected{% endif %}>
+                            Medium
+                        </option>
+
+                        <option value="HIGH"
+                            {% if task.priority == 'HIGH' %}selected{% endif %}>
+                            High
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="tasks-field">
+                    <label for="task-estimated">Estimated Time (Minutes)</label>
+                    <input
+                        id="task-estimated"
+                        type="number"
+                        name="estimated_minutes"
+                        min="1"
+                        max="1440"
+                        value="{{ task.estimated_minutes or '' }}"
+                    >
+                </div>
+
+
+                <div class="tasks-field">
+                    <label for="task-status">Task Status</label>
+
+                    <select id="task-status" name="status" required>
+                        <option value="TODO"
+                            {% if task.status == 'TODO' %}selected{% endif %}>
+                            Pending
+                        </option>
+
+                        <option value="IN_PROGRESS"
+                            {% if task.status == 'IN_PROGRESS' %}selected{% endif %}>
+                            In Progress
+                        </option>
+
+                        <option value="COMPLETED"
+                            {% if task.status == 'COMPLETED' %}selected{% endif %}>
+                            Completed
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="tasks-field full-width">
+                    <label for="task-description">Notes / Description</label>
+
+                    <textarea
+                        id="task-description"
+                        name="description"
+                        rows="4"
+                        maxlength="3000"
+                    >{{ task.description or '' }}</textarea>
+                </div>
+
+            </div>
+
+
+            <div class="tasks-form-actions">
+
+                <button type="submit" class="tasks-primary-button">
+                    Save Changes
+                </button>
+
+                <a
+                    href="{{ url_for('tasks.index') }}"
+                    class="tasks-cancel-link"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

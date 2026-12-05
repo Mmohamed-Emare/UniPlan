@@ -1,0 +1,525 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule Lab | EMARA University{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<style>
+    .schedule-auto-panel {
+        padding: 25px;
+        margin-bottom: 24px;
+        border: 1px solid #d9c6a8;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fffdf8, #f7f0e5);
+        box-shadow: 0 7px 22px rgba(73, 55, 37, 0.05);
+    }
+
+    .schedule-auto-panel h2 {
+        margin: 0 0 9px;
+        color: #493725;
+        font-size: 22px;
+    }
+
+    .schedule-auto-panel p {
+        color: #75695b;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .schedule-auto-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin: 15px 0 18px;
+    }
+
+    .schedule-auto-details span {
+        padding: 6px 10px;
+        border: 1px solid #e3d5c0;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.7);
+        color: #765532;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .schedule-auto-panel .schedule-primary-button {
+        min-width: 220px;
+    }
+
+    .schedule-component-choice {
+        padding: 16px;
+        margin-top: 13px;
+        border: 1px solid #eee5d8;
+        border-radius: 10px;
+        background: #fffdfa;
+    }
+
+    .schedule-component-heading {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 7px;
+        margin-bottom: 10px;
+    }
+
+    .schedule-component-heading strong {
+        color: #493725;
+        font-size: 13px;
+    }
+
+    .schedule-component-heading span {
+        color: #8a7558;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .schedule-section-choice select:disabled {
+        color: #9a9185;
+        background: #f3f0eb;
+        cursor: not-allowed;
+    }
+
+    .schedule-component-hint {
+        margin: 7px 0 0;
+        color: #8a7d6d;
+        font-size: 10px;
+        line-height: 1.6;
+    }
+
+    .timetable-metrics {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+    }
+
+    .timetable-metrics span {
+        padding: 6px 9px;
+        border-radius: 7px;
+        background: #f5f0e8;
+        color: #765532;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .timetable-component-label {
+        display: inline-block;
+        margin: 5px 6px 0 0;
+        padding: 4px 7px;
+        border-radius: 5px;
+        background: #f2eee5;
+        color: #80663a;
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .timetable-legacy-label {
+        display: inline-block;
+        margin-top: 5px;
+        padding: 4px 7px;
+        border-radius: 5px;
+        background: #f8e9e7;
+        color: #984f46;
+        font-size: 9px;
+        font-weight: 700;
+    }
+
+    .schedule-message.warning {
+        border: 1px solid #ead9b7;
+        background: #fff8e9;
+        color: #795b2d;
+    }
+
+    .schedule-generation-note {
+        margin-top: 12px;
+        color: #827666;
+        font-size: 11px;
+        line-height: 1.65;
+    }
+
+    @media (max-width: 650px) {
+        .schedule-auto-panel {
+            padding: 20px 16px;
+        }
+
+        .schedule-auto-panel .schedule-primary-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="schedule-lab-page">
+
+    <section class="schedule-lab-hero">
+        <p class="schedule-lab-eyebrow">EMARA UNIVERSITY · ACADEMIC PLANNING</p>
+        <h1>Schedule Lab</h1>
+        <p>
+            Generate, build, compare, and select timetable alternatives
+            using the courses in your current My Plan.
+        </p>
+
+        {% if semester %}
+            <span class="schedule-semester">{{ semester.name }}</span>
+        {% endif %}
+    </section>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="schedule-messages">
+                {% for category, message in messages %}
+                    <div class="schedule-message {{ category }}" role="status">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    {% if error %}
+
+        <section class="schedule-empty">
+            <h2>Let's prepare your schedule</h2>
+            <p>{{ error }}</p>
+            <a href="{{ url_for('courses.catalog') }}" class="schedule-link">
+                Explore Course Catalog
+            </a>
+        </section>
+
+    {% elif courses %}
+
+        <!-- AUTOMATIC TIMETABLE GENERATION -->
+        <section class="schedule-auto-panel">
+            <p class="schedule-kicker">AUTOMATIC SCHEDULING</p>
+            <h2>Generate Timetable Options</h2>
+            <p>
+                UniPlan will search for conflict-free section combinations
+                for all courses in your My Plan. Every required course component
+                must be included, such as both the Lecture and Lab when a course
+                requires them.
+            </p>
+
+            <div class="schedule-auto-details">
+                <span>{{ courses|length }} selected courses</span>
+                <span>{{ total_required_components }} required components</span>
+                <span>Up to 5 alternatives</span>
+            </div>
+
+            {% if can_generate %}
+                <form
+                    method="POST"
+                    action="{{ url_for('timetable.schedule_lab') }}"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+                    <input type="hidden" name="action" value="generate">
+
+                    <button type="submit" class="schedule-primary-button">
+                        Generate Timetable Options
+                    </button>
+                </form>
+            {% else %}
+                <p class="schedule-generation-note">
+                    Automatic generation is unavailable because one or more
+                    selected courses do not have required component definitions.
+                </p>
+            {% endif %}
+
+            <p class="schedule-generation-note">
+                Generation checks simulated prerequisites, section capacity,
+                required components, and meeting-time conflicts. It does not
+                reserve seats or perform official university registration.
+            </p>
+            <p class="schedule-generation-note">
+                Unselected timetable alternatives expire after 48 hours.
+                Once you set an option as your active timetable, all other
+                alternatives for this plan are removed automatically.
+                Your active timetable remains saved.
+            </p>
+        </section>
+
+
+        <!-- MANUAL TIMETABLE BUILDER -->
+        <section class="schedule-section">
+            <div class="schedule-section-heading">
+                <div>
+                    <p class="schedule-kicker">MANUAL ALTERNATIVE</p>
+                    <h2>Build a Timetable Manually</h2>
+                    <p>
+                        Choose one active section for every required component
+                        in your selected courses. Your original My Plan selections
+                        will not be changed.
+                    </p>
+                </div>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ url_for('timetable.schedule_lab') }}"
+                class="schedule-builder"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+                <input type="hidden" name="action" value="create">
+
+                <label class="schedule-field-label" for="timetable-name">
+                    Timetable name
+                </label>
+
+                <input
+                    id="timetable-name"
+                    class="schedule-name-input"
+                    type="text"
+                    name="name"
+                    maxlength="80"
+                    placeholder="e.g. Morning Schedule"
+                    required
+                >
+
+                <div class="schedule-course-list">
+                    {% for course in courses %}
+                        <div class="schedule-course-choice">
+                            <div class="schedule-course-info">
+                                <strong>{{ course.course_code }}</strong>
+                                <span>{{ course.title }}</span>
+                                <small>{{ course.credits }} credits</small>
+                            </div>
+
+                            <div class="schedule-section-choice">
+                                {% if course.components %}
+                                    {% for component in course.components %}
+                                        <div class="schedule-component-choice">
+                                            <div class="schedule-component-heading">
+                                                <strong>
+                                                    {{ course.course_code }} — {{ component.component_type }}
+                                                </strong>
+                                                <span>{{ component.component_code }} · Required</span>
+                                            </div>
+
+                                            <label for="component-{{ component.component_id }}">
+                                                Choose {{ component.component_type|lower }} section
+                                            </label>
+
+                                            <select
+                                                id="component-{{ component.component_id }}"
+                                                name="component_{{ component.component_id }}"
+                                                required
+                                            >
+                                                <option value="">Select a section</option>
+
+                                                {% for section in component.sections %}
+                                                    <option
+                                                        value="{{ section.section_id }}"
+                                                        {% if not section.is_selectable %}disabled{% endif %}
+                                                    >
+                                                        Section {{ section.section_code }}
+                                                        — {{ section.available_seats }} seats available
+                                                        {% if not section.has_meetings %}
+                                                            (Meeting time unavailable)
+                                                        {% elif section.enrolled_count >= section.capacity %}
+                                                            (Full)
+                                                        {% endif %}
+                                                        {% if section.meetings %}
+                                                            —
+                                                            {% for meeting in section.meetings %}
+                                                                {{ meeting.day_of_week }}
+                                                                {{ meeting.start_time }}–{{ meeting.end_time }}{% if not loop.last %}, {% endif %}
+                                                            {% endfor %}
+                                                        {% endif %}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+
+                                            {% if not component.sections %}
+                                                <p class="schedule-component-hint">
+                                                    No active mapped sections are available for this component.
+                                                </p>
+                                            {% else %}
+                                                <p class="schedule-component-hint">
+                                                    Select exactly one section for this required component.
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="schedule-component-hint">
+                                        This course has no required component definitions.
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="schedule-primary-button">
+                    Save Manual Timetable Alternative
+                </button>
+            </form>
+        </section>
+
+
+        <!-- SAVED TIMETABLE OPTIONS -->
+        <section class="schedule-section">
+            <div class="schedule-section-heading">
+                <div>
+                    <p class="schedule-kicker">YOUR SAVED OPTIONS</p>
+                    <h2>Timetable Alternatives</h2>
+                    <p>
+                        Compare class days, times, and gaps, then select
+                        one complete timetable as your active schedule.
+                    </p>
+                </div>
+
+                <span class="schedule-count">
+                    {{ alternatives|length }} saved
+                </span>
+            </div>
+
+            {% if alternatives %}
+                <div class="timetable-alternatives">
+                    {% for alternative in alternatives %}
+                        <article class="timetable-card {% if alternative.is_selected %}active{% endif %}">
+                            <div class="timetable-card-heading">
+                                <div>
+                                    <p class="schedule-kicker">
+                                        {{ alternative.generation_mode }} TIMETABLE
+                                    </p>
+                                    <h3>{{ alternative.name }}</h3>
+                                </div>
+
+                                {% if alternative.is_selected %}
+                                    <span class="active-timetable-label">
+                                        Active Timetable
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <p class="timetable-card-meta">
+                                {{ alternative.section_count }} selected component sections
+                            </p>
+
+                            {% set details = alternative_details[alternative.timetable_id] %}
+                            {% set metrics = details.metrics %}
+
+                            <div class="timetable-metrics">
+                                <span>{{ metrics.class_days }} class days</span>
+                                <span>Starts {{ metrics.earliest_start or "—" }}</span>
+                                <span>Ends {{ metrics.latest_end or "—" }}</span>
+                                <span>{{ metrics.total_gap_minutes }} min total gaps</span>
+                            </div>
+
+                            {% if metrics.days %}
+                                <p class="timetable-card-meta">
+                                    Days: {{ metrics.days|join(", ") }}
+                                </p>
+                            {% endif %}
+
+                            <div class="timetable-section-list">
+                                {% for section in details.sections %}
+                                    <div class="timetable-section-item">
+                                        <strong>{{ section.course_code }}</strong>
+                                        <span>
+                                            {{ section.course_title }} ·
+                                            {{ section.component_type or "Unmapped component" }}
+                                            · Section {{ section.section_code }}
+                                        </span>
+                                        {% if section.component_type %}
+                                            <span class="timetable-component-label">
+                                                {{ section.component_code }}
+                                            </span>
+                                        {% else %}
+                                            <span class="timetable-legacy-label">
+                                                Legacy section — component not mapped
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            {% if details.meetings %}
+                                <div class="timetable-meetings">
+                                    <h4>Weekly meetings</h4>
+
+                                    {% for meeting in details.meetings %}
+                                        <div class="timetable-meeting">
+                                            <strong>{{ meeting.day_of_week }}</strong>
+                                            <span>
+                                                {{ meeting.start_time }} – {{ meeting.end_time }}
+                                            </span>
+                                            <span>{{ meeting.course_code }}</span>
+                                            <span>{{ meeting.location or "Location not specified" }}</span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="schedule-component-hint">
+                                    No meeting-time details are available for this saved alternative.
+                                </p>
+                            {% endif %}
+
+                            {% if not alternative.is_selected %}
+                                {% if details.component_complete %}
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('timetable.schedule_lab') }}"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+                                        <input type="hidden" name="action" value="select">
+                                        <input
+                                            type="hidden"
+                                            name="timetable_id"
+                                            value="{{ alternative.timetable_id }}"
+                                        >
+
+                                        <button type="submit" class="schedule-secondary-button">
+                                            Set as Active Timetable
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <p class="schedule-component-hint">
+                                        This older alternative does not include all mapped required components,
+                                        so it cannot be activated. Generate or build a new complete timetable.
+                                    </p>
+                                {% endif %}
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="schedule-empty">
+                    <h3>No timetable alternatives yet</h3>
+                    <p>
+                        Generate options automatically or build a manual
+                        timetable using all required course components.
+                    </p>
+                </div>
+            {% endif %}
+        </section>
+
+    {% endif %}
+
+    <div class="schedule-back-link">
+        <a href="{{ url_for('auth.dashboard') }}">← Back to Dashboard</a>
+    </div>
+
+</div>
+
+{% endblock %}

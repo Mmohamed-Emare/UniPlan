@@ -1,0 +1,540 @@
+
+{% extends "base.html" %}
+
+{% block title %}UniPlan | Staff Assignments{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/admin_assignments.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="staff-assignments-page">
+
+    <header class="assignments-header">
+
+        <div>
+            <p class="assignments-eyebrow">ADMINISTRATION</p>
+            <h1>Staff Assignments</h1>
+            <p>
+                Assign instructors and teaching assistants to university sections.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('admin.dashboard') }}"
+            class="assignments-back-link"
+        >
+            ← Admin Dashboard
+        </a>
+
+    </header>
+
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="assignments-flash-container">
+
+                {% for category, message in messages %}
+                    <div class="assignments-flash {{ category }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- SUMMARY -->
+    <section class="assignment-summary">
+
+        <article>
+            <span>Total Assignments</span>
+            <strong>{{ total_assignments }}</strong>
+        </article>
+
+        <article>
+            <span>Displayed Assignments</span>
+            <strong>{{ assignments|length }}</strong>
+        </article>
+
+        <article>
+            <span>Selected Semester</span>
+            <strong>
+                {% for semester in semesters %}
+                    {% if semester["semester_id"] == selected_semester_id %}
+                        {{ semester["code"] }}
+                    {% endif %}
+                {% endfor %}
+                {% if not selected_semester_id %}
+                    —
+                {% endif %}
+            </strong>
+        </article>
+
+    </section>
+
+
+    <!-- ASSIGNMENT FILTERS -->
+    <section class="assignment-panel">
+
+        <div class="assignment-panel-heading">
+            <div>
+                <p class="assignments-eyebrow">FIND ACADEMIC SECTIONS</p>
+                <h2>Select Semester and Course</h2>
+                <p>
+                    Choose a semester and course to load its active sections
+                    into the assignment form.
+                </p>
+            </div>
+        </div>
+
+
+        <form
+            method="GET"
+            action="{{ url_for('admin.assignments') }}"
+            class="assignment-filter-form"
+        >
+
+            <div class="assignment-field">
+                <label for="semester_id">Semester</label>
+
+                <select
+                    id="semester_id"
+                    name="semester_id"
+                    required
+                >
+                    {% for semester in semesters %}
+                        <option
+                            value="{{ semester['semester_id'] }}"
+                            {% if semester['semester_id'] == selected_semester_id %}selected{% endif %}
+                        >
+                            {{ semester["name"] }} ({{ semester["code"] }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+
+            <div class="assignment-field">
+                <label for="course_id">Course</label>
+
+                <select
+                    id="course_id"
+                    name="course_id"
+                >
+                    <option value="">Select a course</option>
+
+                    {% for course in courses %}
+                        <option
+                            value="{{ course['course_id'] }}"
+                            {% if course['course_id'] == selected_course_id %}selected{% endif %}
+                        >
+                            {{ course["course_code"] }} — {{ course["title"] }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+
+            <div class="assignment-field">
+                <label for="role">Assignment Role Filter</label>
+
+                <select id="role" name="role">
+                    <option
+                        value="ALL"
+                        {% if role_filter == "ALL" %}selected{% endif %}
+                    >
+                        All Staff
+                    </option>
+
+                    <option
+                        value="INSTRUCTOR"
+                        {% if role_filter == "INSTRUCTOR" %}selected{% endif %}
+                    >
+                        Instructors
+                    </option>
+
+                    <option
+                        value="TA"
+                        {% if role_filter == "TA" %}selected{% endif %}
+                    >
+                        Teaching Assistants
+                    </option>
+                </select>
+            </div>
+
+
+            <button type="submit" class="assignment-primary-button">
+                Apply Filters
+            </button>
+
+            <a
+                href="{{ url_for('admin.assignments') }}"
+                class="assignment-reset-button"
+            >
+                Reset
+            </a>
+
+        </form>
+
+    </section>
+
+
+    <!-- CREATE ASSIGNMENT -->
+    <section class="assignment-panel">
+
+        <div class="assignment-panel-heading">
+            <div>
+                <p class="assignments-eyebrow">NEW ASSIGNMENT</p>
+                <h2>Assign Staff to a Section</h2>
+                <p>
+                    Select an active section, an active staff account,
+                    and the matching staff role.
+                </p>
+            </div>
+        </div>
+
+
+        {% if selected_course_id and sections %}
+
+            <form
+                method="POST"
+                action="{{ url_for('admin.create_staff_assignment') }}"
+                class="create-assignment-form"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+
+                <div class="assignment-form-grid">
+
+                    <div class="assignment-field">
+                        <label for="section_id">Section</label>
+
+                        <select
+                            name="section_id"
+                            id="section_id"
+                            required
+                        >
+                            <option value="">Select a section</option>
+
+                            {% for section in sections %}
+                                <option value="{{ section['section_id'] }}">
+                                    Section {{ section["section_code"] }}
+                                    — {{ section["enrolled_count"] }}/{{ section["capacity"] }} enrolled
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <div class="assignment-field">
+                        <label for="staff_role">Staff Role</label>
+
+                        <select
+                            name="staff_role"
+                            id="staff_role"
+                            required
+                        >
+                            <option value="INSTRUCTOR">Instructor</option>
+                            <option value="TA">Teaching Assistant</option>
+                        </select>
+                    </div>
+
+
+                    <div class="assignment-field">
+                        <label for="user_id">Staff Member</label>
+
+                        <select
+                            name="user_id"
+                            id="user_id"
+                            required
+                        >
+                            <option value="">Select a staff member</option>
+
+                            {% for staff in staff_users %}
+                                <option
+                                    value="{{ staff['user_id'] }}"
+                                    data-role="{{ staff['role'] }}"
+                                >
+                                    {{ staff["full_name"] }}
+                                    — {{ staff["role"] }}
+                                    (#{{ staff["user_id"] }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <div
+                        class="assignment-field primary-instructor-field"
+                        id="primaryInstructorField"
+                    >
+                        <label class="assignment-checkbox-label">
+                            <input
+                                type="checkbox"
+                                name="is_primary"
+                                value="1"
+                                id="is_primary"
+                            >
+                            <span>Designate as Primary Instructor</span>
+                        </label>
+
+                        <small>
+                            Only one Primary Instructor is allowed per section.
+                        </small>
+                    </div>
+
+                </div>
+
+
+                <div class="assignment-form-footer">
+
+                    <p>
+                        Assignments are saved to the existing
+                        SECTION_STAFF_ASSIGNMENT table.
+                    </p>
+
+                    <button
+                        type="submit"
+                        class="assignment-primary-button"
+                    >
+                        Create Assignment
+                    </button>
+
+                </div>
+
+            </form>
+
+        {% elif selected_course_id %}
+
+            <p class="assignment-empty">
+                No active sections were found for this course and semester.
+            </p>
+
+        {% else %}
+
+            <p class="assignment-instruction">
+                Select a semester and course above, then click
+                <strong>Apply Filters</strong> to load available sections.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- EXISTING ASSIGNMENTS -->
+    <section class="assignment-panel">
+
+        <div class="assignment-panel-heading">
+            <div>
+                <p class="assignments-eyebrow">EXISTING RECORDS</p>
+                <h2>Assigned Teaching Staff</h2>
+                <p>
+                    Review existing assignments. Removing an assignment
+                    does not delete the employee's account or the section.
+                </p>
+            </div>
+        </div>
+
+
+        <div class="assignments-table-container">
+
+            <table class="assignments-table">
+
+                <thead>
+                    <tr>
+                        <th>Staff Member</th>
+                        <th>Role</th>
+                        <th>Course</th>
+                        <th>Section</th>
+                        <th>Semester</th>
+                        <th>Assignment Type</th>
+                        <th>Account</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for assignment in assignments %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ assignment["staff_name"] }}</strong>
+                                <small>{{ assignment["staff_email"] }}</small>
+                                <small>#{{ assignment["user_id"] }}</small>
+                            </td>
+
+                            <td>
+                                <span class="assignment-role-badge role-{{ assignment['staff_role']|lower }}">
+                                    {{ assignment["staff_role"] }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong>{{ assignment["course_code"] }}</strong>
+                                <small>{{ assignment["course_title"] }}</small>
+                            </td>
+
+                            <td>
+                                {{ assignment["section_code"] }}
+                            </td>
+
+                            <td>
+                                {{ assignment["semester_name"] }}
+                            </td>
+
+                            <td>
+
+                                {% if assignment["staff_role"] == "INSTRUCTOR" and assignment["is_primary"] %}
+                                    <span class="primary-badge">
+                                        Primary Instructor
+                                    </span>
+                                {% elif assignment["staff_role"] == "INSTRUCTOR" %}
+                                    <span class="assignment-type-badge">
+                                        Instructor
+                                    </span>
+                                {% else %}
+                                    <span class="assignment-type-badge">
+                                        Teaching Assistant
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {% if assignment["staff_is_active"] and assignment["section_is_active"] %}
+                                    <span class="assignment-status active">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="assignment-status inactive">
+                                        Inactive
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('admin.remove_staff_assignment', assignment_id=assignment['assignment_id']) }}"
+                                    onsubmit="return confirm('Remove this staff assignment? The staff account and section will not be deleted.');"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="assignment-remove-button"
+                                    >
+                                        Remove
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="8" class="assignment-no-results">
+                                No staff assignments match the selected filters.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% if assignments|length == 300 %}
+            <p class="assignment-result-note">
+                Showing the latest 300 matching assignments.
+                Apply filters to narrow the results.
+            </p>
+        {% endif %}
+
+    </section>
+
+
+    <p class="assignment-security-note">
+        UniPlan Demonstration Environment — Staff assignments apply only
+        to the fictional university dataset.
+    </p>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+    const staffRoleSelect = document.getElementById("staff_role");
+    const staffUserSelect = document.getElementById("user_id");
+    const primaryField = document.getElementById("primaryInstructorField");
+    const primaryCheckbox = document.getElementById("is_primary");
+
+    if (staffRoleSelect && staffUserSelect) {
+
+        function updateStaffOptions() {
+
+            const selectedRole = staffRoleSelect.value;
+
+            Array.from(staffUserSelect.options).forEach(function (option) {
+
+                if (!option.value) {
+                    option.hidden = false;
+                    return;
+                }
+
+                option.hidden = option.dataset.role !== selectedRole;
+
+                if (option.hidden && option.selected) {
+                    staffUserSelect.value = "";
+                }
+
+            });
+
+            const isInstructor = selectedRole === "INSTRUCTOR";
+
+            if (primaryField) {
+                primaryField.hidden = !isInstructor;
+            }
+
+            if (!isInstructor && primaryCheckbox) {
+                primaryCheckbox.checked = false;
+            }
+        }
+
+        staffRoleSelect.addEventListener("change", updateStaffOptions);
+
+        updateStaffOptions();
+    }
+</script>
+{% endblock %}

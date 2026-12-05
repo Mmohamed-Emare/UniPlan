@@ -1,0 +1,346 @@
+
+.schedule-lab-page {
+    width: min(1180px, calc(100% - 40px));
+    margin: 45px auto 80px;
+    color: var(--text-primary, #34271f);
+}
+
+.schedule-lab-hero {
+    position: relative;
+    padding: 48px;
+    margin-bottom: 32px;
+    overflow: hidden;
+    border-radius: 22px;
+    background: linear-gradient(125deg, #3c2b22, #76543a);
+    color: #fffaf2;
+    box-shadow: 0 16px 38px rgba(48, 32, 22, 0.14);
+}
+
+.schedule-lab-eyebrow,
+.schedule-kicker {
+    margin: 0 0 10px;
+    color: #c9a878;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+}
+
+.schedule-lab-hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+}
+
+.schedule-lab-hero > p:not(.schedule-lab-eyebrow) {
+    max-width: 650px;
+    color: rgba(255, 250, 242, 0.82);
+    line-height: 1.7;
+}
+
+.schedule-semester {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 30px;
+    color: #fffaf2;
+    font-size: 0.82rem;
+}
+
+.schedule-section {
+    margin: 30px 0;
+}
+
+.schedule-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.schedule-section-heading h2 {
+    margin: 0 0 8px;
+    color: var(--text-primary, #34271f);
+    font-size: 1.7rem;
+}
+
+.schedule-section-heading p:not(.schedule-kicker) {
+    margin: 0;
+    color: var(--text-secondary, #76685d);
+    line-height: 1.6;
+}
+
+.schedule-builder,
+.timetable-card,
+.schedule-empty {
+    padding: 28px;
+    border: 1px solid rgba(117, 85, 57, 0.15);
+    border-radius: 18px;
+    background: var(--surface, #fffdf9);
+    box-shadow: 0 8px 24px rgba(48, 32, 22, 0.055);
+}
+
+.schedule-field-label,
+.schedule-section-choice label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--text-primary, #34271f);
+    font-size: 0.88rem;
+    font-weight: 750;
+}
+
+.schedule-name-input,
+.schedule-section-choice select {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid #ded2c4;
+    border-radius: 9px;
+    background: #fff;
+    color: #382a21;
+    font: inherit;
+}
+
+.schedule-name-input {
+    margin-bottom: 22px;
+}
+
+.schedule-name-input:focus,
+.schedule-section-choice select:focus {
+    outline: 2px solid rgba(173, 132, 78, 0.3);
+    border-color: #ad844e;
+}
+
+.schedule-course-list {
+    display: grid;
+    gap: 12px;
+}
+
+.schedule-course-choice {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.8fr) minmax(240px, 1.2fr);
+    align-items: center;
+    gap: 22px;
+    padding: 17px;
+    border: 1px solid #eee5da;
+    border-radius: 12px;
+    background: #fffefa;
+}
+
+.schedule-course-info {
+    display: grid;
+    gap: 5px;
+}
+
+.schedule-course-info strong {
+    color: #765333;
+}
+
+.schedule-course-info span,
+.schedule-course-info small {
+    color: #776b60;
+}
+
+.schedule-course-choice select {
+    margin: 0;
+}
+
+.schedule-primary-button,
+.schedule-secondary-button {
+    min-height: 45px;
+    padding: 11px 20px;
+    border: 0;
+    border-radius: 9px;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.schedule-primary-button {
+    margin-top: 23px;
+    background: #765333;
+    color: #fffaf2;
+}
+
+.schedule-secondary-button {
+    margin-top: 20px;
+    background: #eee4d7;
+    color: #604329;
+}
+
+.schedule-primary-button:hover,
+.schedule-secondary-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 17px rgba(48, 32, 22, 0.13);
+}
+
+.schedule-count {
+    color: #80603f;
+    font-size: 0.85rem;
+    font-weight: 750;
+}
+
+.timetable-alternatives {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 18px;
+}
+
+.timetable-card {
+    min-width: 0;
+}
+
+.timetable-card.active {
+    border-color: #b18b58;
+    box-shadow: 0 8px 26px rgba(128, 96, 63, 0.12);
+}
+
+.timetable-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.timetable-card-heading h3 {
+    margin: 0;
+    color: #493426;
+    font-size: 1.25rem;
+}
+
+.active-timetable-label {
+    flex-shrink: 0;
+    padding: 7px 10px;
+    border-radius: 20px;
+    background: #e9f1e7;
+    color: #426344;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.timetable-card-meta {
+    color: #887969;
+    font-size: 0.84rem;
+}
+
+.timetable-section-list {
+    display: grid;
+    gap: 9px;
+    margin-top: 18px;
+}
+
+.timetable-section-item {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 9px;
+    background: #faf6f0;
+}
+
+.timetable-section-item strong {
+    color: #765333;
+}
+
+.timetable-section-item span {
+    color: #74685d;
+    font-size: 0.86rem;
+}
+
+.timetable-meetings {
+    margin-top: 20px;
+}
+
+.timetable-meetings h4 {
+    margin: 0 0 10px;
+    color: #493426;
+}
+
+.timetable-meeting {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr 0.7fr 1fr;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee5da;
+    color: #75695e;
+    font-size: 0.78rem;
+}
+
+.timetable-meeting strong {
+    color: #765333;
+}
+
+.schedule-empty {
+    text-align: center;
+}
+
+.schedule-empty h2,
+.schedule-empty h3 {
+    margin-top: 0;
+    color: #493426;
+}
+
+.schedule-empty p {
+    color: #776b60;
+    line-height: 1.7;
+}
+
+.schedule-link,
+.schedule-back-link a {
+    color: #805d37;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.schedule-back-link {
+    margin-top: 35px;
+}
+
+.schedule-messages {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.schedule-message {
+    padding: 14px 17px;
+    border-radius: 10px;
+    background: #f5eee5;
+    color: #604329;
+}
+
+.schedule-message.success {
+    background: #edf3e9;
+    color: #3e603e;
+}
+
+.schedule-message.error {
+    background: #f8ece8;
+    color: #874b3d;
+}
+
+@media (max-width: 700px) {
+    .schedule-lab-page {
+        width: min(100% - 24px, 1180px);
+        margin-top: 22px;
+    }
+
+    .schedule-lab-hero {
+        padding: 30px 23px;
+    }
+
+    .schedule-builder,
+    .timetable-card,
+    .schedule-empty {
+        padding: 20px;
+    }
+
+    .schedule-course-choice {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .timetable-meeting {
+        grid-template-columns: 1fr 1fr;
+    }
+}
