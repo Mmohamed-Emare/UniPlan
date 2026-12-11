@@ -4,7 +4,7 @@
 **Course:** CSAI 203 – Introduction to Software Engineering
 **Student :** Mohamed Khaled Mahboob Emera
 **Current phase:** Phase 4 – Core Functionality Prototype
-**Technology:** Python, Flask, SQLite, HTML, CSS , Jinja
+**Technology:** Python, Flask, SQLite, HTML, CSS, JavaScript (inline), Jinja
 
 ---
 
@@ -39,37 +39,38 @@ The current prototype implements the following ten core requirements from the pr
 | Area | Technology / approach |
 |---|---|
 | Backend | Python and Flask |
-| Frontend | HTML, CSS|
+| Frontend | HTML, CSS, inline JavaScript |
 | Templates | Jinja |
 | Database | SQLite |
 | Application organization | Flask Blueprints / modular monolith |
 | Design pattern | Model–View–Controller (MVC) |
 | Version control | Git and GitHub |
 
-The Flask application package is in `app/`. Route/controller modules are organized under `app/blueprints/`, the HTML views are under `app/templates/`, static assets are under `app/static/`, and the database schema and connection code are under `app/database/`.
+The Flask application package is in `app/`. HTTP routes and controllers are organized under `app/blueprints/`. Domain models are defined under `app/models/`, database access is handled by repositories under `app/repositories/`, and application workflows and business rules are handled by services under `app/services/`. Jinja views are stored under `app/templates/`, static assets are under `app/static/`, and database schema and connection management are under `app/database/`.
 
 ## 4. Repository structure
 
 ```text
 UniPlan/
 ├── app/                    # Flask application source package
-│   ├── blueprints/         # Admin, auth, courses, GPA, tasks, timetable, assignments
+│   ├── blueprints/         # HTTP routes and controllers
 │   ├── database/           # SQLite schema and connection management
+│   ├── models/             # Domain models and application data structures
+│   ├── repositories/       # Database queries and persistence operations
+│   ├── services/           # Business rules and application workflows
 │   ├── static/             # CSS and image assets
 │   ├── templates/          # Jinja views
 │   ├── config.py
 │   ├── extensions.py
 │   └── __init__.py
-├── docs/
+├── docs/                   # SRS and design documentation
 │   ├── phase-2/            # SRS baseline
 │   └── phase-3/            # Design submission and supporting artifacts
 ├── migrations/             # Database migration scripts
 ├── scripts/                # Dataset, administration, and audit scripts
 ├── tests/                  # Manual test plan
-├── deployment/             # Local setup guide
 ├── run.py                  # Application entry point
 ├── requirements.txt
-├── README_INSTALL.txt
 └── README.md
 ```
 
@@ -81,13 +82,9 @@ UniPlan/
 - [Phase 3 Design Document – editable DOCX](docs/phase-3/submission/UniPlan_Phase3_Submission/UniPlan_Phase3_Design_Document.docx)
 - [Phase 3 deliverables overview](docs/phase-3/README.md)
 - [Phase 4 manual test plan](tests/MANUAL_TEST_PLAN.md)
-- [Local deployment and setup guide](deployment/SETUP.md)
-- [Local installation notes](README_INSTALL.txt)
 
 
-## 6. Local setup
-
-Use the instructions in [deployment/SETUP.md](deployment/SETUP.md) or [README_INSTALL.txt](README_INSTALL.txt).
+## 6. Demonstration database
 
 The application expects a prepared SQLite demonstration database at:
 

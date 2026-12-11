@@ -1,9 +1,7 @@
-
-from datetime import date, datetime, timezone
-
 from flask import (
     abort,
     flash,
+    g,
     redirect,
     render_template,
     request,
@@ -14,51 +12,16 @@ from flask import (
 from app.database.connection import get_db
 from app.blueprints.tasks import tasks_bp
 
+from app.repositories.task_repository import TaskRepository
+from app.services.task_service import TaskService
+
 
 # ---------------------------------------------------------------------------
-# Constants
+# Dependencies
 # ---------------------------------------------------------------------------
 
-TASK_STATUSES = {
-    "TODO",
-    "IN_PROGRESS",
-    "COMPLETED",
-}
-
-TASK_PRIORITIES = {
-    "LOW",
-    "MEDIUM",
-    "HIGH",
-}
-
-TASK_SORT_OPTIONS = {
-    "due_asc": """
-        CASE WHEN pt.due_at IS NULL THEN 1 ELSE 0 END,
-        pt.due_at ASC,
-        pt.created_at DESC
-    """,
-    "due_desc": """
-        CASE WHEN pt.due_at IS NULL THEN 1 ELSE 0 END,
-        pt.due_at DESC,
-        pt.created_at DESC
-    """,
-    "created_desc": """
-        pt.created_at DESC
-    """,
-    "priority_desc": """
-        CASE pt.priority
-            WHEN 'HIGH' THEN 1
-            WHEN 'MEDIUM' THEN 2
-            WHEN 'LOW' THEN 3
-            ELSE 4
-        END,
-        CASE WHEN pt.due_at IS NULL THEN 1 ELSE 0 END,
-        pt.due_at ASC
-    """,
-    "title_asc": """
-        LOWER(pt.title) ASC
-    """,
-}
+task_repository = TaskRepository()
+task_service = TaskService(task_repository)
 
 
 # ---------------------------------------------------------------------------
@@ -67,252 +30,51 @@ TASK_SORT_OPTIONS = {
 
 @tasks_bp.before_request
 def require_student_account():
+    """
+    Protect the Tasks workspace.
 
-    user_id = session.get("user_id")
+    The application-level authentication hook validates the account.
+    This blueprint checks student role and student-profile eligibility.
+    """
 
-    if user_id is None:
+    authenticated_user = getattr(g, "current_user", None)
+
+    if authenticated_user is None:
         return redirect(url_for("auth.login"))
 
-    db = get_db()
-
-    user = db.execute(
-        """
-        SELECT user_id, role, is_active
-        FROM USER
-        WHERE user_id = ?
-        LIMIT 1
-        """,
-        (user_id,)
-    ).fetchone()
-
-    if user is None or not user["is_active"]:
-        session.clear()
-        return redirect(url_for("auth.login"))
-
-    if str(user["role"]).strip().upper() != "STUDENT":
+    if authenticated_user.role != "STUDENT":
         abort(403)
 
-    profile = db.execute(
-        """
-        SELECT user_id
-        FROM STUDENT_PROFILE
-        WHERE user_id = ?
-        """,
-        (user_id,)
-    ).fetchone()
-
-    if profile is None:
+    if not task_service.has_student_profile(
+        get_db(),
+        authenticated_user.user_id,
+    ):
         abort(403)
 
     session["role"] = "STUDENT"
 
 
 # ---------------------------------------------------------------------------
-# Helpers
+# Controller helper
 # ---------------------------------------------------------------------------
 
-def _utc_now():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
-
-
-def _parse_optional_int(value):
-
-    value = (value or "").strip()
-
-    if not value:
-        return None
-
-    try:
-        number = int(value)
-    except (TypeError, ValueError):
-        return None
-
-    return number if number > 0 else None
-
-
-def _normalize_status(value):
-
-    status = (value or "").strip().upper()
-
-    # The database uses TODO while the UI displays Pending.
-    if status == "PENDING":
-        status = "TODO"
-
-    return status
-
-
 def _get_owned_task(db, task_id, student_id):
+    """
+    Retrieve a task owned by the current student.
 
-    task = db.execute(
-        """
-        SELECT *
-        FROM PERSONAL_TASK
-        WHERE task_id = ?
-          AND student_id = ?
-        LIMIT 1
-        """,
-        (task_id, student_id)
-    ).fetchone()
+    Translate a missing or unowned task into an HTTP 404 response.
+    """
+
+    task = task_service.get_owned_task(
+        db,
+        task_id,
+        student_id,
+    )
 
     if task is None:
         abort(404)
 
     return task
-
-
-def _get_courses(db, current_course_id=None):
-
-    return db.execute(
-        """
-        SELECT
-            course_id,
-            course_code,
-            title,
-            credits
-        FROM COURSE
-        WHERE is_active = 1
-           OR course_id = ?
-        ORDER BY course_code
-        """,
-        (current_course_id,)
-    ).fetchall()
-
-
-def _read_task_form(db, allow_status=False, default_status="TODO"):
-    """
-    Validate the submitted task form.
-
-    Returns:
-        (data, None) when valid.
-        (None, error_message) when invalid.
-    """
-
-    title = request.form.get("title", "").strip()
-    description = request.form.get("description", "").strip()
-
-    raw_course_id = request.form.get("course_id", "").strip()
-    raw_due_at = request.form.get("due_at", "").strip()
-    raw_estimated = request.form.get(
-        "estimated_minutes",
-        ""
-    ).strip()
-
-    priority = request.form.get(
-        "priority",
-        "MEDIUM"
-    ).strip().upper()
-
-    status = (
-        _normalize_status(request.form.get("status"))
-        if allow_status
-        else default_status
-    )
-
-    # Title
-    if not title:
-        return None, "Enter a task title."
-
-    if len(title) > 150:
-        return None, "Task title must not exceed 150 characters."
-
-    # Description / notes
-    if len(description) > 3000:
-        return None, "Task notes must not exceed 3000 characters."
-
-    # Priority
-    if priority not in TASK_PRIORITIES:
-        return None, "Select a valid task priority."
-
-    # Status
-    if status not in TASK_STATUSES:
-        return None, "Select a valid task status."
-
-    # Optional course
-    course_id = None
-
-    if raw_course_id:
-
-        course_id = _parse_optional_int(raw_course_id)
-
-        if course_id is None:
-            return None, "Select a valid course."
-
-        course = db.execute(
-            """
-            SELECT course_id
-            FROM COURSE
-            WHERE course_id = ?
-            LIMIT 1
-            """,
-            (course_id,)
-        ).fetchone()
-
-        if course is None:
-            return None, "The selected course does not exist."
-
-    # Optional due date
-    due_at = None
-
-    if raw_due_at:
-
-        try:
-            due_at = date.fromisoformat(raw_due_at).isoformat()
-        except (TypeError, ValueError):
-            return None, "Enter a valid due date."
-
-    # Optional estimated effort
-    estimated_minutes = None
-
-    if raw_estimated:
-
-        try:
-            estimated_minutes = int(raw_estimated)
-        except (TypeError, ValueError):
-            return None, "Estimated time must be a whole number of minutes."
-
-        if estimated_minutes <= 0 or estimated_minutes > 1440:
-            return None, "Estimated time must be between 1 and 1440 minutes."
-
-    return {
-        "title": title,
-        "description": description or None,
-        "course_id": course_id,
-        "due_at": due_at,
-        "priority": priority,
-        "status": status,
-        "estimated_minutes": estimated_minutes,
-    }, None
-
-
-def _task_counts(db, student_id):
-
-    row = db.execute(
-        """
-        SELECT
-            COUNT(*) AS total,
-
-            COALESCE(
-                SUM(CASE WHEN status = 'TODO' THEN 1 ELSE 0 END),
-                0
-            ) AS pending,
-
-            COALESCE(
-                SUM(CASE WHEN status = 'IN_PROGRESS' THEN 1 ELSE 0 END),
-                0
-            ) AS in_progress,
-
-            COALESCE(
-                SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END),
-                0
-            ) AS completed
-
-        FROM PERSONAL_TASK
-        WHERE student_id = ?
-        """,
-        (student_id,)
-    ).fetchone()
-
-    return dict(row)
 
 
 # ---------------------------------------------------------------------------
@@ -323,123 +85,24 @@ def _task_counts(db, student_id):
 def index():
 
     db = get_db()
-    student_id = session["user_id"]
+    student_id = g.current_user.user_id
 
-    # Filters
-    search_query = request.args.get("q", "").strip()[:100]
-
-    raw_status = request.args.get("status", "").strip().upper()
-    status_filter = ""
-
-    if raw_status == "PENDING":
-        raw_status = "TODO"
-
-    if raw_status in TASK_STATUSES:
-        status_filter = raw_status
-
-    raw_priority = request.args.get("priority", "").strip().upper()
-    priority_filter = (
-        raw_priority
-        if raw_priority in TASK_PRIORITIES
-        else ""
+    workspace = task_service.get_workspace(
+        db,
+        student_id,
+        request.args,
     )
-
-    course_id = _parse_optional_int(
-        request.args.get("course_id")
-    )
-
-    sort_by = request.args.get(
-        "sort",
-        "due_asc"
-    ).strip()
-
-    if sort_by not in TASK_SORT_OPTIONS:
-        sort_by = "due_asc"
-
-    # Base query: only tasks owned by the authenticated student.
-    query = """
-        SELECT
-            pt.task_id,
-            pt.student_id,
-            pt.course_id,
-            pt.title,
-            pt.description,
-            pt.due_at,
-            pt.priority,
-            pt.status,
-            pt.estimated_minutes,
-            pt.created_at,
-            pt.completed_at,
-
-            c.course_code,
-            c.title AS course_title
-
-        FROM PERSONAL_TASK pt
-
-        LEFT JOIN COURSE c
-            ON c.course_id = pt.course_id
-
-        WHERE pt.student_id = ?
-    """
-
-    parameters = [student_id]
-
-    if status_filter:
-        query += " AND pt.status = ?"
-        parameters.append(status_filter)
-
-    if priority_filter:
-        query += " AND pt.priority = ?"
-        parameters.append(priority_filter)
-
-    if course_id is not None:
-        query += " AND pt.course_id = ?"
-        parameters.append(course_id)
-
-    if search_query:
-        query += """
-            AND (
-                pt.title LIKE ?
-                OR COALESCE(pt.description, '') LIKE ?
-                OR COALESCE(c.course_code, '') LIKE ?
-            )
-        """
-
-        pattern = f"%{search_query}%"
-        parameters.extend([pattern, pattern, pattern])
-
-    # sort_by is selected only from the fixed whitelist above.
-    query += " ORDER BY " + TASK_SORT_OPTIONS[sort_by]
-
-    tasks = db.execute(
-        query,
-        parameters
-    ).fetchall()
-
-    counts = _task_counts(db, student_id)
-
-    courses = db.execute(
-        """
-        SELECT
-            course_id,
-            course_code,
-            title
-        FROM COURSE
-        WHERE is_active = 1
-        ORDER BY course_code
-        """
-    ).fetchall()
 
     return render_template(
         "tasks/index.html",
-        tasks=tasks,
-        courses=courses,
-        counts=counts,
-        search_query=search_query,
-        status_filter=status_filter,
-        priority_filter=priority_filter,
-        selected_course_id=course_id,
-        sort_by=sort_by,
+        tasks=workspace.tasks,
+        courses=workspace.courses,
+        counts=workspace.counts,
+        search_query=workspace.search_query,
+        status_filter=workspace.status_filter,
+        priority_filter=workspace.priority_filter,
+        selected_course_id=workspace.selected_course_id,
+        sort_by=workspace.sort_by,
     )
 
 
@@ -451,55 +114,27 @@ def index():
 def create():
 
     db = get_db()
-    student_id = session["user_id"]
+    student_id = g.current_user.user_id
 
-    data, error = _read_task_form(db)
+    form_data, error = task_service.validate_task_form(
+        db,
+        request.form,
+    )
 
     if error:
         flash(error, "error")
         return redirect(url_for("tasks.index"))
 
-    try:
+    task_service.create_task(
+        db,
+        student_id,
+        form_data,
+    )
 
-        db.execute(
-            """
-            INSERT INTO PERSONAL_TASK (
-                student_id,
-                course_id,
-                title,
-                description,
-                due_at,
-                priority,
-                status,
-                estimated_minutes,
-                created_at,
-                completed_at
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
-            """,
-            (
-                student_id,
-                data["course_id"],
-                data["title"],
-                data["description"],
-                data["due_at"],
-                data["priority"],
-                "TODO",
-                data["estimated_minutes"],
-                _utc_now(),
-            )
-        )
-
-        db.commit()
-
-        flash(
-            "Personal task created successfully.",
-            "success"
-        )
-
-    except Exception:
-        db.rollback()
-        raise
+    flash(
+        "Personal task created successfully.",
+        "success",
+    )
 
     return redirect(url_for("tasks.index"))
 
@@ -512,19 +147,20 @@ def create():
 def edit(task_id):
 
     db = get_db()
-    student_id = session["user_id"]
+    student_id = g.current_user.user_id
 
     task = _get_owned_task(
         db,
         task_id,
-        student_id
+        student_id,
     )
 
     if request.method == "POST":
 
-        data, error = _read_task_form(
+        form_data, error = task_service.validate_task_form(
             db,
-            allow_status=True
+            request.form,
+            allow_status=True,
         )
 
         if error:
@@ -533,69 +169,26 @@ def edit(task_id):
             return redirect(
                 url_for(
                     "tasks.edit",
-                    task_id=task_id
+                    task_id=task_id,
                 )
             )
 
-        if data["status"] == "COMPLETED":
+        task_service.update_task(
+            db,
+            task,
+            form_data,
+        )
 
-            completed_at = (
-                task["completed_at"]
-                or _utc_now()
-            )
+        flash(
+            "Personal task updated successfully.",
+            "success",
+        )
 
-        else:
-            completed_at = None
+        return redirect(url_for("tasks.index"))
 
-        try:
-
-            db.execute(
-                """
-                UPDATE PERSONAL_TASK
-
-                SET
-                    course_id = ?,
-                    title = ?,
-                    description = ?,
-                    due_at = ?,
-                    priority = ?,
-                    status = ?,
-                    estimated_minutes = ?,
-                    completed_at = ?
-
-                WHERE task_id = ?
-                  AND student_id = ?
-                """,
-                (
-                    data["course_id"],
-                    data["title"],
-                    data["description"],
-                    data["due_at"],
-                    data["priority"],
-                    data["status"],
-                    data["estimated_minutes"],
-                    completed_at,
-                    task_id,
-                    student_id,
-                )
-            )
-
-            db.commit()
-
-            flash(
-                "Personal task updated successfully.",
-                "success"
-            )
-
-            return redirect(url_for("tasks.index"))
-
-        except Exception:
-            db.rollback()
-            raise
-
-    courses = _get_courses(
+    courses = task_service.get_edit_courses(
         db,
-        task["course_id"]
+        task.course_id,
     )
 
     return render_template(
@@ -613,64 +206,33 @@ def edit(task_id):
 def update_status(task_id):
 
     db = get_db()
-    student_id = session["user_id"]
+    student_id = g.current_user.user_id
 
+    # Preserve the existing ownership check and 404 behavior.
     _get_owned_task(
         db,
         task_id,
-        student_id
+        student_id,
     )
 
-    status = _normalize_status(
-        request.form.get("status")
+    updated_task, error = task_service.update_task_status(
+        db,
+        task_id=task_id,
+        student_id=student_id,
+        raw_status=request.form.get("status"),
     )
 
-    if status not in TASK_STATUSES:
-        flash("Select a valid task status.", "error")
+    if error:
+        flash(error, "error")
         return redirect(url_for("tasks.index"))
 
-    completed_at = (
-        _utc_now()
-        if status == "COMPLETED"
-        else None
+    if updated_task is None:
+        abort(404)
+
+    flash(
+        "Task status updated successfully.",
+        "success",
     )
-
-    try:
-
-        db.execute(
-            """
-            UPDATE PERSONAL_TASK
-
-            SET
-                status = ?,
-                completed_at = CASE
-                    WHEN ? = 'COMPLETED'
-                    THEN COALESCE(completed_at, ?)
-                    ELSE NULL
-                END
-
-            WHERE task_id = ?
-              AND student_id = ?
-            """,
-            (
-                status,
-                status,
-                completed_at,
-                task_id,
-                student_id,
-            )
-        )
-
-        db.commit()
-
-        flash(
-            "Task status updated successfully.",
-            "success"
-        )
-
-    except Exception:
-        db.rollback()
-        raise
 
     return redirect(url_for("tasks.index"))
 
@@ -683,38 +245,26 @@ def update_status(task_id):
 def delete(task_id):
 
     db = get_db()
-    student_id = session["user_id"]
+    student_id = g.current_user.user_id
 
     _get_owned_task(
         db,
         task_id,
-        student_id
+        student_id,
     )
 
-    try:
+    deleted = task_service.delete_task(
+        db,
+        task_id,
+        student_id,
+    )
 
-        db.execute(
-            """
-            DELETE FROM PERSONAL_TASK
+    if not deleted:
+        abort(404)
 
-            WHERE task_id = ?
-              AND student_id = ?
-            """,
-            (
-                task_id,
-                student_id,
-            )
-        )
-
-        db.commit()
-
-        flash(
-            "Personal task deleted successfully.",
-            "success"
-        )
-
-    except Exception:
-        db.rollback()
-        raise
+    flash(
+        "Personal task deleted successfully.",
+        "success",
+    )
 
     return redirect(url_for("tasks.index"))
