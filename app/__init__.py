@@ -4,6 +4,7 @@ import secrets
 from flask import (
     Flask,
     abort,
+    g,
     redirect,
     render_template,
     request,
@@ -74,12 +75,21 @@ def create_app():
 
         return None
 
+    # Shared authentication service for request-level validation.
+    from app.repositories.user_repository import UserRepository
+    from app.services.auth_service import AuthService
+
+    session_auth_service = AuthService(UserRepository())
+
     # --------------------------------------------------------
     # REVALIDATE AUTHENTICATED ACCOUNTS ON EVERY REQUEST
     # --------------------------------------------------------
 
     @app.before_request
     def refresh_authenticated_account():
+
+        # Keep the validated user available during this request.
+        g.current_user = None
 
         user_id = session.get("user_id")
 
@@ -88,42 +98,28 @@ def create_app():
 
         from app.database.connection import get_db
 
-        db = get_db()
-
-        user = db.execute(
-            """
-            SELECT
-                user_id,
-                full_name,
-                role,
-                is_active
-            FROM USER
-            WHERE user_id = ?
-            LIMIT 1
-            """,
-            (user_id,)
-        ).fetchone()
+        user = session_auth_service.get_active_user(
+            get_db(),
+            user_id,
+        )
 
         supported_roles = {
             "STUDENT",
             "TA",
             "INSTRUCTOR",
-            "ADMIN"
+            "ADMIN",
         }
 
-        if user is None or not user["is_active"]:
+        if user is None or user.role not in supported_roles:
             session.clear()
             return None
 
-        role = str(user["role"]).strip().upper()
+        # Refresh session information using database values.
+        session["user_id"] = user.user_id
+        session["full_name"] = user.full_name
+        session["role"] = user.role
 
-        if role not in supported_roles:
-            session.clear()
-            return None
-
-        session["user_id"] = user["user_id"]
-        session["full_name"] = user["full_name"]
-        session["role"] = role
+        g.current_user = user
 
         return None
 

@@ -111,3 +111,23 @@ after the corresponding test has been executed and verified.
 
 No test result should be reported as passed without
 actual execution evidence.
+
+## 6. Automated Regression Test Checkpoint
+
+An automated regression suite was executed locally as part of Phase 4 verification. Its test source files are not included in this repository; the result below records the local execution.
+
+The complete automated test suite was executed on December 11, 2026.
+
+Execution command:
+`python -m unittest discover -s tests -q`
+
+Recorded result:
+- Total tests executed: 440.
+- Passed: 440.
+- Failures: 0.
+- Errors: 0.
+- Execution time: 7.861 seconds.
+
+The automated suite covers authentication, profile management, course selection, timetable operations, assignments, personal tasks, GPA operations, and administrator workflows.
+
+This automated test result is separate from manual testing. It does not establish that every manual scenario in this document has been executed. Manual test results must be recorded separately and supported by actual execution evidence.
