@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Quiz | AI Study Lab{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for("static", filename="css/ai_study_lab.css") }}">
+{% endblock %}
+
+{% block content %}
+<div class="ail-page">
+    <header class="ail-hero">
+        <div>
+            <p class="ail-eyebrow">AI STUDY LAB · PRACTICE QUIZ</p>
+            <h1>{{ quiz.upload_title }}</h1>
+            <p>Review the questions, then start an attempt when you are ready.</p>
+        </div>
+        <a class="ail-back-link" href="{{ url_for("ai_study_lab.index") }}">Back to Study Lab</a>
+    </header>
+
+    <section class="ail-notice" role="note">
+        <strong>Practice only</strong>
+        <p>This AI-generated quiz may contain inaccuracies. Your score is for self-study and is not an official grade.</p>
+    </section>
+
+    <section class="ail-panel">
+        <div class="ail-section-heading">
+            <div>
+                <p class="ail-eyebrow">{{ questions|length }} QUESTIONS</p>
+                <h2>Quiz preview</h2>
+            </div>
+        </div>
+        <div class="ail-question-list">
+            {% for question in questions %}
+                <article class="ail-question-card">
+                    <span class="ail-question-number">Question {{ loop.index }} · {{ question.question_type|replace("_", " " ) }}</span>
+                    <h3>{{ question.question_text }}</h3>
+                    <ul class="ail-option-preview">
+                        {% for option in question.options %}
+                            <li><span>{{ option.option_label }}</span>{{ option.option_text }}</li>
+                        {% endfor %}
+                    </ul>
+                </article>
+            {% endfor %}
+        </div>
+        <form method="POST" action="{{ url_for("ai_study_lab.start_attempt", ai_output_id=quiz.ai_output_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="ail-primary-button" type="submit">Start practice attempt</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

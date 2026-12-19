@@ -37,6 +37,7 @@ def create_app():
     from app.blueprints.tasks import tasks_bp
     from app.blueprints.study_planner import study_planner_bp
     from app.blueprints.notifications import notifications_bp
+    from app.blueprints.ai_study_lab import ai_study_lab_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
@@ -48,6 +49,7 @@ def create_app():
     app.register_blueprint(tasks_bp)
     app.register_blueprint(study_planner_bp)
     app.register_blueprint(notifications_bp)
+    app.register_blueprint(ai_study_lab_bp)
 
     # Configure role-aware dashboard routing.
     role_dashboard_endpoints = dict(

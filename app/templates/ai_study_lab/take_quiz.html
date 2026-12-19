@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Take Quiz | AI Study Lab{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for("static", filename="css/ai_study_lab.css") }}">
+{% endblock %}
+
+{% block content %}
+<div class="ail-page">
+    <header class="ail-hero">
+        <div>
+            <p class="ail-eyebrow">AI STUDY LAB · ACTIVE ATTEMPT</p>
+            <h1>{{ quiz.upload_title }}</h1>
+            <p>Select one answer for every question, then submit your attempt.</p>
+        </div>
+        <a class="ail-back-link" href="{{ url_for("ai_study_lab.index") }}">Study Lab</a>
+    </header>
+
+    <section class="ail-notice" role="note">
+        <strong>Practice assessment</strong>
+        <p>Your answers are checked against the options saved with this quiz. The result is not an official university grade.</p>
+    </section>
+
+    <form class="ail-panel ail-attempt-form" method="POST" action="{{ url_for("ai_study_lab.submit_attempt", attempt_id=attempt.attempt_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for question in questions %}
+            <fieldset class="ail-question-card">
+                <legend><span class="ail-question-number">Question {{ loop.index }} · {{ question.question_type|replace("_", " " ) }}</span></legend>
+                <h3>{{ question.question_text }}</h3>
+                <div class="ail-answer-options">
+                    {% for option in question.options %}
+                        <label class="ail-answer-option">
+                            <input type="radio" name="answer_{{ question.question_id }}" value="{{ option.option_id }}" required>
+                            <span class="ail-option-label">{{ option.option_label }}</span>
+                            <span>{{ option.option_text }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+        {% endfor %}
+        <button class="ail-primary-button" type="submit">Submit answers</button>
+    </form>
+</div>
+{% endblock %}

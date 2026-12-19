@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}AI Study Lab | EMARA University{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for("static", filename="css/ai_study_lab.css") }}">
+{% endblock %}
+
+{% block content %}
+<div class="ail-page">
+    <header class="ail-hero">
+        <div>
+            <p class="ail-eyebrow">LOCAL AI LEARNING WORKSPACE</p>
+            <h1>AI Study Lab</h1>
+            <p>Turn your study material into practice questions and review your understanding.</p>
+        </div>
+        <a class="ail-back-link" href="{{ url_for("auth.dashboard") }}">Student Dashboard</a>
+    </header>
+
+    <section class="ail-notice" role="note">
+        <strong>Learning support, not official assessment</strong>
+        <p>Quizzes are generated locally from your uploaded material. AI-generated questions and explanations may contain mistakes. Review them against your original material. Practice scores are not official university grades.</p>
+    </section>
+
+    <section class="ail-panel">
+        <div class="ail-section-heading">
+            <div>
+                <p class="ail-eyebrow">STEP 1</p>
+                <h2>Upload study material</h2>
+                <p>Choose a text-based PDF or UTF-8 TXT file. Maximum file size: 10 MB.</p>
+            </div>
+        </div>
+
+        <form class="ail-upload-form" method="POST" enctype="multipart/form-data" action="{{ url_for("ai_study_lab.upload_material") }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="ail-field">
+                <label for="material-title">Material title <span>(optional)</span></label>
+                <input id="material-title" type="text" name="title" maxlength="120" placeholder="e.g. Linear Algebra - Vectors">
+            </div>
+            <div class="ail-field">
+                <label for="study-file">Study file</label>
+                <input id="study-file" type="file" name="study_file" accept=".pdf,.txt,application/pdf,text/plain" required>
+            </div>
+            <button class="ail-primary-button" type="submit">Upload material</button>
+        </form>
+    </section>
+
+    <section class="ail-panel">
+        <div class="ail-section-heading">
+            <div>
+                <p class="ail-eyebrow">STEP 2</p>
+                <h2>My study materials</h2>
+                <p>Your uploaded files and generated practice quizzes.</p>
+            </div>
+            <span class="ail-count">{{ uploads|length }} file(s)</span>
+        </div>
+
+        {% if uploads %}
+            <div class="ail-material-list">
+                {% for upload in uploads %}
+                    <article class="ail-material-card">
+                        <div class="ail-material-details">
+                            <span class="ail-file-type">{{ upload.file_type }}</span>
+                            <h3>{{ upload.title }}</h3>
+                            <p>{{ upload.original_file_name }}</p>
+                            <small>Uploaded {{ upload.uploaded_at }} · {{ upload.output_count }} quiz output(s)</small>
+                        </div>
+                        <div class="ail-material-actions">
+                            {% if upload.latest_quiz_id %}
+                                <a class="ail-secondary-button" href="{{ url_for("ai_study_lab.view_quiz", ai_output_id=upload.latest_quiz_id) }}">Open latest quiz</a>
+                            {% endif %}
+                            <form method="POST" action="{{ url_for("ai_study_lab.generate_quiz", upload_id=upload.upload_id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <label for="question-count-{{ upload.upload_id }}">Questions</label>
+                                <select id="question-count-{{ upload.upload_id }}" name="question_count">
+                                    <option value="3">3</option>
+                                    <option value="5" selected>5</option>
+                                    <option value="8">8</option>
+                                </select>
+                                <button class="ail-primary-button" type="submit">Generate quiz</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="ail-empty-state">
+                <h3>No study materials yet</h3>
+                <p>Upload your first PDF or TXT file to generate a practice quiz.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <footer class="ail-footer">Your study materials and practice attempts are private to your student account.</footer>
+</div>
+{% endblock %}

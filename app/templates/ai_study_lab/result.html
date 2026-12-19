@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Result | AI Study Lab{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for("static", filename="css/ai_study_lab.css") }}">
+{% endblock %}
+
+{% block content %}
+<div class="ail-page">
+    <header class="ail-hero">
+        <div>
+            <p class="ail-eyebrow">AI STUDY LAB · ATTEMPT RESULT</p>
+            <h1>{{ attempt.upload_title }}</h1>
+            <p>Review your answers and the explanations saved with this practice quiz.</p>
+        </div>
+        <a class="ail-back-link" href="{{ url_for("ai_study_lab.index") }}">Back to Study Lab</a>
+    </header>
+
+    <section class="ail-score-panel">
+        <p class="ail-eyebrow">PRACTICE SCORE</p>
+        <div class="ail-score-value">{{ "%.1f"|format(attempt.score_percent or 0) }}%</div>
+        <p>Submitted {{ attempt.submitted_at }}</p>
+        <small>This is a self-study result, not an official university grade.</small>
+    </section>
+
+    <section class="ail-panel">
+        <h2>Answer review</h2>
+        <div class="ail-question-list">
+            {% for question in questions %}
+                <article class="ail-question-card">
+                    <span class="ail-question-number">Question {{ loop.index }}</span>
+                    <h3>{{ question.question_text }}</h3>
+                    <p class="ail-result-status {{ "ail-correct" if question.is_correct else "ail-incorrect" }}">
+                        {{ "Correct" if question.is_correct else "Incorrect" }}
+                    </p>
+                    <ul class="ail-result-options">
+                        {% for option in question.options %}
+                            <li class="{% if option.is_correct %}ail-option-correct{% elif option.option_id == question.selected_option_id %}ail-option-selected-wrong{% endif %}">
+                                <span>{{ option.option_label }}</span>
+                                {{ option.option_text }}
+                                {% if option.option_id == question.selected_option_id %}<strong> Your answer</strong>{% endif %}
+                                {% if option.is_correct %}<strong> Correct answer</strong>{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% if question.explanation %}
+                        <div class="ail-explanation"><strong>Explanation</strong><p>{{ question.explanation }}</p></div>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
