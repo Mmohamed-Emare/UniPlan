@@ -33,7 +33,7 @@ The current prototype implements the following requirements from the project SRS
 | FR-14 | Personalized study-plan generation with preview and acceptance |
 | FR-15 | Study-session creation, management, and progress tracking |
 | FR-16 | Missed-session recovery suggestions and replacement sessions |
-| FR-17 | In-app notifications and reminder management (H-08 schema dependent) |
+| FR-17 | In-app notifications and reminder management (H-08 migration) |
 
 **Additional capability:** GPA Calculator (FR-21), covering numeric and letter-grade entry, grade-point conversion, semester GPA, cumulative GPA, and GPA-entry management.
 
@@ -45,9 +45,9 @@ The Study Planner generates study sessions from open personal tasks while consid
 
 The in-app Notification Center supports task-deadline and planned-study-session reminders, unread counts, and mark-as-read actions. Reminder processing occurs when the student opens the Notification Center. No background scheduler or email/push delivery is configured. The feature depends on the H-08 `NOTIFICATION` and `STUDENT_PREFERENCE` tables.
 
-### H-08 schema extension status
+### H-08 schema extension
 
-H-08 is a proposed schema extension awaiting explicit TA approval. Its migration is provided at `migrations/002_h08_preferences_notifications.sql` and has been applied to `app/database/uniplan_test.db` for automated testing. It has not been applied to `app/database/uniplan.db`. Therefore, FR-17 notifications remain unavailable when the application uses the main database until H-08 is approved and the migration is authorized and applied.
+H-08 has been approved by the TA. It adds `STUDENT_PREFERENCE`, `STUDENT_AVAILABILITY`, `STUDENT_COURSE_PROFILE`, and `NOTIFICATION`. Migration 002 is applied through `migrations/apply_h08_preferences_notifications.py`. The runner creates a verified backup, applies the schema once, and validates database integrity and foreign keys. Docker applies this migration automatically before starting Gunicorn. A separate database must be migrated explicitly before it is used with H-08 features. The current Study Planner still uses deterministic scheduling defaults; persistent availability and course self-assessments are not yet integrated into its scheduling algorithm.
 
 
 
@@ -117,10 +117,12 @@ UniPlan/
 Run the automated test suite:
 
 ```bash
-SECRET_KEY=ci-test-secret DATABASE_PATH="$PWD/tests/fixtures/uniplan_ci_seed.db" python -m unittest discover -s tests -v
+DATABASE_PATH="$PWD/app/database/uniplan_test.db"
+SECRET_KEY=ci-test-secret python migrations/apply_h08_preferences_notifications.py --database "$DATABASE_PATH"
+SECRET_KEY=ci-test-secret DATABASE_PATH="$DATABASE_PATH" python -m unittest discover -s tests -v
 ```
 
-Current local verification baseline: 472 tests passed.
+Verified local result: 490 tests passed on a migrated copy of the CI seed database (December 19, 2026).
 
 
 ## 6. Demonstration database

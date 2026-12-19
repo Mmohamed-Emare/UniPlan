@@ -17,6 +17,7 @@ COPY requirements.txt .
 RUN python -m pip install --no-cache-dir -r requirements.txt
 
 COPY --chown=uniplan:uniplan app ./app
+COPY --chown=uniplan:uniplan migrations ./migrations
 COPY --chown=uniplan:uniplan run.py ./run.py
 
 # Allow the unprivileged application user to store uploaded files.

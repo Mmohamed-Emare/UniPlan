@@ -2,6 +2,11 @@
 PRAGMA foreign_keys = ON;
 BEGIN IMMEDIATE;
 
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    migration_id TEXT PRIMARY KEY,
+    applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS STUDENT_PREFERENCE (
     student_id INTEGER PRIMARY KEY,
     preferred_study_start TEXT,

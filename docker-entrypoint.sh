@@ -20,4 +20,7 @@ if [ ! -f "$DATABASE_PATH" ]; then
     chmod 600 "$DATABASE_PATH"
 fi
 
+python /app/migrations/apply_h08_preferences_notifications.py \
+    --database "$DATABASE_PATH"
+
 exec "$@"
