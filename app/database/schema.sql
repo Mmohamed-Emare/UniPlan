@@ -16,7 +16,7 @@
 -- Governance Breakdown:
 --   * Active DDL below: 26 Core Baseline Tables
 --   * Commented Appendix A: 5 Optional/Deferred Tables (M-16)
---   * Commented Appendix B: 4 Proposed H-08 Tables (Awaiting TA Approval)
+--   * Approved H-08 extension: 4 tables managed by migration 002
 -- ============================================================================
 
 PRAGMA foreign_keys = ON;
@@ -354,9 +354,10 @@ CREATE TABLE QUIZ_ANSWER (
 -- ============================================================================
 
 -- ============================================================================
--- APPENDIX B: PROPOSED H-08 TABLES (4 Entities — Awaiting TA Approval)
--- Supports existing SRS FR-03, FR-14, FR-16, FR-17 functional concepts.
--- Uncomment only after explicit TA sign-off on H-08.
+-- APPROVED H-08 EXTENSION (4 Entities — Managed by Migration 002)
+-- Supports SRS FR-03, FR-14, FR-16, and FR-17.
+-- Physical tables are created by migrations/002_h08_preferences_notifications.sql.
+-- Do not duplicate the incremental migration by uncommenting definitions here.
 -- Tables: STUDENT_PREFERENCE, STUDENT_AVAILABILITY, STUDENT_COURSE_PROFILE, NOTIFICATION
 -- ============================================================================
 

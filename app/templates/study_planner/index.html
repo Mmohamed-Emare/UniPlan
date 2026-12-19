@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Study Planner | EMARA University{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/study_planner.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="study-planner-page">
+
+    <header class="sp-hero">
+        <div>
+            <p class="sp-eyebrow">STUDENT PRODUCTIVITY</p>
+            <h1>Study Planner</h1>
+            <p>
+                Turn your academic tasks into scheduled study sessions,
+                monitor your progress, and recover missed sessions.
+            </p>
+        </div>
+        <a href="{{ url_for('auth.dashboard') }}" class="sp-back-link">
+            Student Dashboard
+        </a>
+    </header>
+
+    <section class="sp-info-panel">
+        <strong>How plan generation works</strong>
+        <p>
+            UniPlan uses your open personal tasks and selected timetable
+            to suggest study sessions. The current prototype uses a
+            standard study window from 8:00 AM to 9:00 PM, with a daily
+            study limit of 3 hours. Review generated sessions before
+            relying on them.
+        </p>
+        <p>
+            These are general scheduling defaults, not saved personal
+            availability preferences.
+        </p>
+    </section>
+
+    <section class="sp-panel">
+        <div class="sp-section-heading">
+            <div>
+                <p class="sp-eyebrow">AUTOMATED PLANNING</p>
+                <h2>Generate a Study Plan</h2>
+                <p>
+                    Choose a planning period. UniPlan will schedule
+                    sessions for your open personal tasks.
+                </p>
+            </div>
+        </div>
+
+        {% if tasks %}
+            <form method="POST"
+                  action="{{ url_for('study_planner.generate') }}"
+                  class="sp-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="sp-form-grid">
+                    <div class="sp-field sp-field-wide">
+                        <label for="plan-title">Plan Title</label>
+                        <input id="plan-title"
+                               type="text"
+                               name="title"
+                               maxlength="150"
+                               placeholder="e.g. Midterm Study Plan">
+                    </div>
+
+                    <div class="sp-field">
+                        <label for="plan-start">Start Date</label>
+                        <input id="plan-start"
+                               type="date"
+                               name="start_date"
+                               required>
+                    </div>
+
+                    <div class="sp-field">
+                        <label for="plan-end">End Date</label>
+                        <input id="plan-end"
+                               type="date"
+                               name="end_date"
+                               required>
+                    </div>
+                </div>
+
+                <div class="sp-form-footer">
+                    <span>{{ tasks|length }} open personal task(s) available</span>
+                    <button type="submit" class="sp-primary-button">
+                        Generate Study Plan
+                    </button>
+                </div>
+            </form>
+        {% else %}
+            <div class="sp-empty sp-empty-compact">
+                <h3>No open tasks available</h3>
+                <p>
+                    Add at least one personal task before generating
+                    a study plan.
+                </p>
+                <a href="{{ url_for('tasks.index') }}"
+                   class="sp-primary-link">
+                    Open Personal Tasks
+                </a>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="sp-panel">
+        <div class="sp-section-heading">
+            <div>
+                <p class="sp-eyebrow">YOUR PLANNING WORKSPACE</p>
+                <h2>My Study Plans</h2>
+                <p>
+                    Open a plan to view its sessions and update progress.
+                </p>
+            </div>
+            <span class="sp-count">{{ plans|length }} plan(s)</span>
+        </div>
+
+        {% if plans %}
+            <div class="sp-plan-grid">
+                {% for plan in plans %}
+                    <article class="sp-plan-card">
+                        <div class="sp-plan-card-top">
+                            <span class="sp-status sp-status-{{ plan.status|lower }}">
+                                {{ plan.status }}
+                            </span>
+                        </div>
+
+                        <h3>{{ plan.title }}</h3>
+
+                        <div class="sp-plan-dates">
+                            <span>
+                                <strong>From:</strong> {{ plan.start_date }}
+                            </span>
+                            <span>
+                                <strong>To:</strong> {{ plan.end_date }}
+                            </span>
+                        </div>
+
+                        <a href="{{ url_for('study_planner.plan_detail', plan_id=plan.plan_id) }}"
+                           class="sp-secondary-link">
+                            View Plan
+                        </a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="sp-empty">
+                <h3>No study plans yet</h3>
+                <p>
+                    Generate your first plan using your open personal tasks.
+                </p>
+            </div>
+        {% endif %}
+    </section>
+
+    <footer class="sp-footer">
+        Study plans and sessions are private planning records belonging
+        to your student account.
+    </footer>
+
+</div>
+{% endblock %}

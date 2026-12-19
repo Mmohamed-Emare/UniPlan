@@ -8,7 +8,7 @@ class Config:
     if not SECRET_KEY:
         raise RuntimeError("SECRET_KEY is not configured.")
 
-    DATABASE_PATH = os.path.join(
+    DATABASE_PATH = os.environ.get("DATABASE_PATH") or os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
         "database",
         "uniplan_test.db"

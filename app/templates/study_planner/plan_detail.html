@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+
+{% block title %}{{ plan.title }} | Study Planner{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/study_planner.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="study-planner-page">
+
+    <header class="sp-hero">
+        <div>
+            <p class="sp-eyebrow">STUDY PLAN</p>
+            <h1>{{ plan.title }}</h1>
+            <p>
+                {{ plan.start_date }} — {{ plan.end_date }}
+            </p>
+        </div>
+        <a href="{{ url_for('study_planner.index') }}" class="sp-back-link">
+            All Study Plans
+        </a>
+    </header>
+
+    <section class="sp-panel sp-plan-summary">
+        <div>
+            <span class="sp-muted-label">Plan Status</span>
+            <span class="sp-status sp-status-{{ plan.status|lower }}">
+                {{ plan.status }}
+            </span>
+        </div>
+
+        <div>
+            <span class="sp-muted-label">Scheduled Sessions</span>
+            <strong>{{ sessions|length }}</strong>
+        </div>
+
+        {% if plan.status == "ACTIVE" %}
+            <form method="POST"
+                  action="{{ url_for('study_planner.archive_plan', plan_id=plan.plan_id) }}"
+                  onsubmit="return confirm('Archive this study plan?');">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="sp-danger-button">
+                    Archive Plan
+                </button>
+            </form>
+        {% endif %}
+    </section>
+
+    {% if plan.status == "ACTIVE" %}
+        <section class="sp-panel">
+            <div class="sp-section-heading">
+                <div>
+                    <p class="sp-eyebrow">MANUAL SCHEDULING</p>
+                    <h2>Add a Study Session</h2>
+                    <p>
+                        Create an additional session inside this plan's date range.
+                    </p>
+                </div>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('study_planner.create_session', plan_id=plan.plan_id) }}"
+                  class="sp-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="sp-form-grid">
+                    <div class="sp-field sp-field-wide">
+                        <label for="new-session-title">Session Title</label>
+                        <input id="new-session-title"
+                               type="text"
+                               name="title"
+                               maxlength="150"
+                               required
+                               placeholder="e.g. Review Calculus Lecture 4">
+                    </div>
+
+                    <div class="sp-field">
+                        <label for="new-session-start">Start</label>
+                        <input id="new-session-start"
+                               type="datetime-local"
+                               name="scheduled_start"
+                               required>
+                    </div>
+
+                    <div class="sp-field">
+                        <label for="new-session-end">End</label>
+                        <input id="new-session-end"
+                               type="datetime-local"
+                               name="scheduled_end"
+                               required>
+                    </div>
+
+                    <div class="sp-field sp-field-wide">
+                        <label for="new-session-task">Related Personal Task (Optional)</label>
+                        <select id="new-session-task" name="task_id">
+                            <option value="">No linked task</option>
+                            {% for task in tasks %}
+                                <option value="{{ task.task_id }}">
+                                    {{ task.title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="sp-field sp-field-wide">
+                        <label for="new-session-notes">Notes (Optional)</label>
+                        <textarea id="new-session-notes"
+                                  name="notes"
+                                  rows="2"
+                                  maxlength="2000"></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="sp-primary-button">
+                    Add Session
+                </button>
+            </form>
+        </section>
+    {% endif %}
+
+    <section class="sp-panel">
+        <div class="sp-section-heading">
+            <div>
+                <p class="sp-eyebrow">SESSION MANAGEMENT</p>
+                <h2>Study Sessions</h2>
+                <p>
+                    Track each session, record actual study time,
+                    or request recovery suggestions for missed sessions.
+                </p>
+            </div>
+        </div>
+
+        {% if sessions %}
+            <div class="sp-session-list">
+                {% for item in sessions %}
+                    <article class="sp-session-card">
+                        <div class="sp-session-heading">
+                            <div>
+                                <h3>{{ item.title }}</h3>
+                                <p class="sp-session-time">
+                                    {{ item.scheduled_start|replace("T", " ") }}
+                                    to
+                                    {{ item.scheduled_end|replace("T", " ") }}
+                                </p>
+                            </div>
+
+                            <span class="sp-status sp-status-{{ item.status|lower }}">
+                                {{ item.status|replace("_", " ") }}
+                            </span>
+                        </div>
+
+                        {% if item.course_code %}
+                            <p class="sp-session-detail">
+                                <strong>Course:</strong>
+                                {{ item.course_code }}
+                                {% if item.course_title %}
+                                    — {{ item.course_title }}
+                                {% endif %}
+                            </p>
+                        {% endif %}
+
+                        {% if item.notes %}
+                            <p class="sp-session-notes">{{ item.notes }}</p>
+                        {% endif %}
+
+                        {% if item.actual_start or item.actual_end %}
+                            <div class="sp-actual-time">
+                                {% if item.actual_start %}
+                                    <span>
+                                        <strong>Actual start:</strong>
+                                        {{ item.actual_start|replace("T", " ") }}
+                                    </span>
+                                {% endif %}
+                                {% if item.actual_end %}
+                                    <span>
+                                        <strong>Actual end:</strong>
+                                        {{ item.actual_end|replace("T", " ") }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        {% if item.status in ["PLANNED", "IN_PROGRESS"] and plan.status == "ACTIVE" %}
+                            {% if item.status == "PLANNED" %}
+                            <details class="sp-details">
+                                <summary>Edit Session</summary>
+
+                                <form method="POST"
+                                      action="{{ url_for('study_planner.edit_session', session_id=item.session_id) }}"
+                                      class="sp-inline-form">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+                                    <input type="hidden"
+                                           name="course_id"
+                                           value="{{ item.course_id or '' }}">
+                                    <input type="hidden"
+                                           name="task_id"
+                                           value="{{ item.task_id or '' }}">
+
+                                    <label>
+                                        Title
+                                        <input type="text"
+                                               name="title"
+                                               maxlength="150"
+                                               value="{{ item.title }}"
+                                               required>
+                                    </label>
+
+                                    <label>
+                                        Start
+                                        <input type="datetime-local"
+                                               name="scheduled_start"
+                                               value="{{ item.scheduled_start }}"
+                                               required>
+                                    </label>
+
+                                    <label>
+                                        End
+                                        <input type="datetime-local"
+                                               name="scheduled_end"
+                                               value="{{ item.scheduled_end }}"
+                                               required>
+                                    </label>
+
+                                    <label>
+                                        Notes
+                                        <textarea name="notes" rows="2">{{ item.notes or "" }}</textarea>
+                                    </label>
+
+                                    <button type="submit" class="sp-secondary-button">
+                                        Save Changes
+                                    </button>
+                                </form>
+                            </details>
+                            {% endif %}
+
+                            <details class="sp-details">
+                                <summary>Update Progress</summary>
+
+                                <form method="POST"
+                                      action="{{ url_for('study_planner.update_session_status', session_id=item.session_id) }}"
+                                      class="sp-inline-form">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <label>
+                                        New Status
+                                        <select name="status" required>
+                                            {% if item.status == "PLANNED" %}
+                                                <option value="IN_PROGRESS">In Progress</option>
+                                            {% endif %}
+                                            <option value="COMPLETED">Completed</option>
+                                            <option value="MISSED">Missed</option>
+                                            <option value="SKIPPED">Skipped</option>
+                                        </select>
+                                    </label>
+
+                                    <label>
+                                        Actual Start (needed when completing)
+                                        <input type="datetime-local"
+                                               name="actual_start"
+                                               value="{{ item.actual_start or item.scheduled_start }}">
+                                    </label>
+
+                                    <label>
+                                        Actual End (needed when completing)
+                                        <input type="datetime-local"
+                                               name="actual_end"
+                                               value="{{ item.actual_end or item.scheduled_end }}">
+                                    </label>
+
+                                    <label>
+                                        Notes
+                                        <textarea name="notes" rows="2">{{ item.notes or "" }}</textarea>
+                                    </label>
+
+                                    <button type="submit" class="sp-secondary-button">
+                                        Update Status
+                                    </button>
+                                </form>
+                            </details>
+
+                            {% if item.status == "PLANNED" %}
+                            <form method="POST"
+                                  action="{{ url_for('study_planner.delete_session', session_id=item.session_id) }}"
+                                  class="sp-delete-form"
+                                  onsubmit="return confirm('Delete this study session?');">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit" class="sp-text-danger">
+                                    Delete Session
+                                </button>
+                            </form>
+                            {% endif %}
+                        {% elif item.status == "MISSED" %}
+                            <a href="{{ url_for('study_planner.recovery', session_id=item.session_id) }}"
+                               class="sp-secondary-link">
+                                Find Recovery Time
+                            </a>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="sp-empty">
+                <h3>No sessions in this plan</h3>
+                <p>
+                    Add a session manually or generate a new plan from your open tasks.
+                </p>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

@@ -275,6 +275,16 @@
                         class="nav-link {% if request.endpoint == 'timetable.schedule_lab' %}active{% endif %}"
                     >Schedule Lab</a>
 
+                    <a
+                        href="{{ url_for('study_planner.index') }}"
+                        class="nav-link {% if request.endpoint and request.endpoint.startswith('study_planner.') %}active{% endif %}"
+                    >Study Planner</a>
+
+                    <a
+                        href="{{ url_for('notifications.index') }}"
+                        class="nav-link {% if request.endpoint and request.endpoint.startswith('notifications.') %}active{% endif %}"
+                    >Notifications</a>
+
                     <a href="{{ url_for('auth.dashboard') }}#workspace" class="nav-link">My Workspace</a>
                     <a href="{{ url_for('auth.dashboard') }}#university" class="nav-link">University</a>
 

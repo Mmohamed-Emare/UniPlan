@@ -1,0 +1,15 @@
+.git
+.venv
+.env
+.env.*
+!.env.example
+__pycache__
+*.py[cod]
+.DS_Store
+backups/
+instance/
+app/database/*.db
+app/database/*.db-*
+tests/*
+!tests/fixtures/
+!tests/fixtures/uniplan_ci_seed.db

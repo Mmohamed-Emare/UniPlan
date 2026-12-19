@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications | EMARA University{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<style>
+.notifications-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+}
+.notifications-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+.notifications-hero h1 {
+    color: var(--text);
+    font-size: clamp(26px, 4vw, 36px);
+}
+.notifications-eyebrow {
+    color: #987343;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+.notifications-summary {
+    color: var(--muted, #777);
+    margin-top: 6px;
+}
+.notifications-card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e8e0d5);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 14px;
+}
+.notifications-card.unread {
+    border-left: 4px solid #a77b43;
+}
+.notifications-card h2 {
+    font-size: 17px;
+    margin-bottom: 7px;
+}
+.notifications-card p {
+    color: var(--muted, #666);
+    line-height: 1.6;
+}
+.notifications-meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    color: var(--muted, #777);
+    font-size: 12px;
+}
+.notifications-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.notifications-button {
+    display: inline-block;
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 15px;
+    background: #765532;
+    color: white;
+    font-weight: 700;
+    text-decoration: none;
+}
+.notifications-button.secondary {
+    background: #eee7dc;
+    color: #59432c;
+}
+.notifications-empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted, #777);
+}
+.notifications-message {
+    padding: 13px 16px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    background: #f3eee6;
+}
+.notifications-status {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #987343;
+}
+@media (max-width: 600px) {
+    .notifications-page { padding: 24px 14px 40px; }
+    .notifications-card { padding: 17px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="notifications-page">
+    <header class="notifications-hero">
+        <div>
+            <p class="notifications-eyebrow">STUDENT PRODUCTIVITY</p>
+            <h1>Notifications</h1>
+            <p class="notifications-summary">
+                Stay informed about your academic tasks and study sessions.
+                {{ unread_count }} unread notification(s).
+            </p>
+        </div>
+
+        <div class="notifications-actions">
+            <a class="notifications-button secondary"
+               href="{{ url_for('auth.dashboard') }}">
+                Back to Dashboard
+            </a>
+
+            {% if unread_count > 0 %}
+            <form method="POST" action="{{ url_for('notifications.mark_all_as_read') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="notifications-button" type="submit">
+                    Mark All as Read
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="notifications-message" role="status">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if not processing.available %}
+        <div class="notifications-message" role="status">
+            The notification system is currently unavailable because its
+            required database tables are not installed. Reminder data has
+            not been modified.
+        </div>
+    {% elif notifications %}
+        {% for notification in notifications %}
+        <article class="notifications-card {% if notification.status == 'SENT' %}unread{% endif %}">
+            <div class="notifications-status">
+                {{ "Unread" if notification.status == "SENT" else "Read" }}
+                · {{ notification.channel }}
+            </div>
+
+            <h2>{{ notification.title }}</h2>
+            <p>{{ notification.message }}</p>
+
+            <div class="notifications-meta">
+                <span>Delivered: {{ notification.sent_at or "Pending" }}</span>
+                {% if notification.read_at %}
+                    <span>Read: {{ notification.read_at }}</span>
+                {% endif %}
+            </div>
+
+            {% if notification.status == "SENT" %}
+            <form method="POST"
+                  action="{{ url_for('notifications.mark_as_read', notification_id=notification.notification_id) }}"
+                  style="margin-top: 14px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="notifications-button" type="submit">
+                    Mark as Read
+                </button>
+            </form>
+            {% endif %}
+        </article>
+        {% endfor %}
+    {% else %}
+        <div class="notifications-card notifications-empty">
+            <h2>You're all caught up.</h2>
+            <p>
+                No notifications yet. Reminders will appear here when
+                your task deadlines or study sessions approach.
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
