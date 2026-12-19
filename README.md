@@ -1,148 +1,127 @@
 # UniPlan
-### Smart University Planner with AI Study Lab
+### Smart University Planner
 
 **Course:** CSAI 203 – Introduction to Software Engineering
-**Student :** Mohamed Khaled Mahboob Emera
-**Current phase:** Phase 5 – Final Application and Deployment (in progress)
-**Technology:** Python, Flask, SQLite, HTML, CSS, JavaScript (inline), Jinja
+**Technology:** Python, Flask, SQLite, Jinja, HTML, CSS, and JavaScript
 
----
+UniPlan is a university-planning web application prototype that helps students organize courses, timetables, assignments, personal tasks, study sessions, and academic progress.
 
-## 1. Project overview
+The application uses simulated academic data. It does not connect to a live university information system or modify official university records.
 
-UniPlan is a web application prototype for academic planning and student productivity. It supports selected course-planning workflows, timetable generation, assignment handling, personal academic tasks, and GPA calculations.
+## 1. Features and Requirements Coverage
 
-The application uses simulated university records. It does not connect to a live university student-information system or learning-management system, and it does not change official student records.
+| Requirement | Functionality | Status |
+|---|---|---|
+| FR-01 | Student registration and input validation | Implemented |
+| FR-02 | Authentication and role-based access | Implemented |
+| FR-03 | Student profile, saved preferences, availability, and course self-assessments | Partial: saved preferences are not yet used by study-plan generation |
+| FR-04 | Mock course catalogue management | Implemented |
+| FR-05 | Personal course selection | Implemented |
+| FR-06 | Prerequisite and capacity validation | Implemented |
+| FR-07 | Timetable option generation | Implemented |
+| FR-08 | Schedule Lab comparison and selection | Implemented |
+| FR-09 | Academic dashboard and calendar | Partial: dashboard and weekly schedule exist; no unified calendar |
+| FR-10 | Assignment brief management | Implemented |
+| FR-11 | Student assignment information | Implemented |
+| FR-12 | Assignment submission and receipt | Implemented |
+| FR-13 | Personal academic tasks | Implemented |
+| FR-14 | Study-plan generation and preview | Implemented |
+| FR-15 | Study-session management and progress | Implemented |
+| FR-16 | Missed-session recovery | Implemented |
+| FR-17 | In-app notifications and reminders | Implemented with limitations |
+| FR-18 to FR-20 | AI Study Lab bonus workflows | Not implemented |
+| FR-21 | GPA Calculator extension | Additional capability |
 
-## 2. Currently Implemented Functionality
+## 2. Technology and Architecture
 
-The current prototype implements the following requirements from the project SRS:
+- **Backend:** Python and Flask
+- **Frontend:** HTML, CSS, JavaScript, and Jinja
+- **Database:** SQLite
+- **Architecture:** Modular MVC using Flask Blueprints
+- **Deployment:** Docker and Gunicorn
+- **Continuous Integration:** GitHub Actions
 
-| Requirement | Implemented functionality |
-|---|---|
-| FR-02 | Authentication and role-based access |
-| FR-04 | Mock course catalogue management |
-| FR-05 | Personal course selection |
-| FR-06 | Prerequisite and section-capacity validation |
-| FR-07 | Timetable option generation |
-| FR-08 | Schedule Lab comparison and selection |
-| FR-10 | Assignment brief management |
-| FR-11 | Student assignment information |
-| FR-12 | Final assignment submission and receipt |
-| FR-13 | Personal academic task tracking |
-| FR-14 | Personalized study-plan generation with preview and acceptance |
-| FR-15 | Study-session creation, management, and progress tracking |
-| FR-16 | Missed-session recovery suggestions and replacement sessions |
-| FR-17 | In-app notifications and reminder management (H-08 migration) |
+Routes and controllers are organized in `app/blueprints/`, business logic in `app/services/`, database operations in `app/repositories/`, models in `app/models/`, and views in `app/templates/`.
 
-**Additional capability:** GPA Calculator (FR-21), covering numeric and letter-grade entry, grade-point conversion, semester GPA, cumulative GPA, and GPA-entry management.
+## 3. Local Setup
 
-### Study Planner
+Requirements: Python 3.12 or compatible.
 
-The Study Planner generates study sessions from open personal tasks while considering the student's selected timetable and existing planned sessions. Students can manage sessions, track progress, and request recovery suggestions for missed sessions. Scheduling currently uses deterministic rules and general defaults; persistent personal availability preferences are not implemented.
-
-### Notifications (FR-17)
-
-The in-app Notification Center supports task-deadline and planned-study-session reminders, unread counts, and mark-as-read actions. Reminder processing occurs when the student opens the Notification Center. No background scheduler or email/push delivery is configured. The feature depends on the H-08 `NOTIFICATION` and `STUDENT_PREFERENCE` tables.
-
-### H-08 schema extension
-
-H-08 has been approved by the TA. It adds `STUDENT_PREFERENCE`, `STUDENT_AVAILABILITY`, `STUDENT_COURSE_PROFILE`, and `NOTIFICATION`. Migration 002 is applied through `migrations/apply_h08_preferences_notifications.py`. The runner creates a verified backup, applies the schema once, and validates database integrity and foreign keys. Docker applies this migration automatically before starting Gunicorn. A separate database must be migrated explicitly before it is used with H-08 features. The current Study Planner still uses deterministic scheduling defaults; persistent availability and course self-assessments are not yet integrated into its scheduling algorithm.
-
-
-
-## 3. Technology and architecture
-
-| Area | Technology / approach |
-|---|---|
-| Backend | Python and Flask |
-| Frontend | HTML, CSS, inline JavaScript |
-| Templates | Jinja |
-| Database | SQLite |
-| Application organization | Flask Blueprints / modular monolith |
-| Design pattern | Model–View–Controller (MVC) |
-| Version control | Git and GitHub |
-| Application server | Gunicorn |
-| Containerization | Docker |
-| Continuous Integration | GitHub Actions |
-
-The Flask application package is in `app/`. HTTP routes and controllers are organized under `app/blueprints/`. Domain models are defined under `app/models/`, database access is handled by repositories under `app/repositories/`, and application workflows and business rules are handled by services under `app/services/`. Jinja views are stored under `app/templates/`, static assets are under `app/static/`, and database schema and connection management are under `app/database/`.
-
-## 4. Repository structure
-
-```text
-UniPlan/
-├── .github/
-│   └── workflows/
-│       └── ci.yml             # Automated tests and Docker verification
-├── .dockerignore
-├── .env.example
-├── Dockerfile
-├── docker-entrypoint.sh
-├── app/                    # Flask application source package
-│   ├── blueprints/         # HTTP routes and controllers
-│   │   └── study_planner/  # Study Planner routes and controller
-│   ├── database/           # SQLite schema and connection management
-│   ├── models/             # Domain models and application data structures
-│   ├── repositories/       # Database queries and persistence operations
-│   │   └── study_planner_repository.py
-│   ├── services/           # Business rules and application workflows
-│   │   └── study_planner_service.py
-│   ├── static/             # CSS and image assets
-│   ├── templates/          # Jinja views
-│   │   └── study_planner/  # Study Planner pages
-│   ├── config.py
-│   ├── extensions.py
-│   └── __init__.py
-├── docs/                   # SRS and design documentation
-│   ├── phase-2/            # SRS baseline
-│   └── phase-3/            # Design submission and supporting artifacts
-├── migrations/             # Database migration scripts
-├── scripts/                # Dataset, administration, and audit scripts
-├── tests/                  # Automated tests, manual test plan, and CI fixtures
-├── run.py                  # Application entry point
-├── requirements.txt
-└── README.md
-```
-
-## 5. Project documents and test instructions
-
-- [Phase 2 SRS – PDF](docs/phase-2/baseline/UniPlan_Phase2_SRS_Technology_Aligned_v1.2.pdf)
-- [Phase 2 SRS – editable DOCX](docs/phase-2/baseline/UniPlan_Phase2_SRS_Technology_Aligned_v1.2.docx)
-- [Phase 3 Design Document – PDF](docs/phase-3/submission/UniPlan_Phase3_Submission/UniPlan_Phase3_Design_Document.pdf)
-- [Phase 3 Design Document – editable DOCX](docs/phase-3/submission/UniPlan_Phase3_Submission/UniPlan_Phase3_Design_Document.docx)
-- [Phase 3 deliverables overview](docs/phase-3/README.md)
-- [Manual Test Plan](tests/MANUAL_TEST_PLAN.md)
-
-Run the automated test suite:
+Create a virtual environment and install dependencies:
 
 ```bash
-DATABASE_PATH="$PWD/app/database/uniplan_test.db"
-SECRET_KEY=ci-test-secret python migrations/apply_h08_preferences_notifications.py --database "$DATABASE_PATH"
-SECRET_KEY=ci-test-secret DATABASE_PATH="$DATABASE_PATH" python -m unittest discover -s tests -v
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-Verified local result: 490 tests passed on a migrated copy of the CI seed database (December 19, 2026).
+Prepare the demonstration database:
 
+```bash
+mkdir -p app/database
+cp .env.example .env
+cp tests/fixtures/uniplan_ci_seed.db app/database/uniplan_test.db
+```
 
-## 6. Demonstration database
+Edit `.env` and set a unique development `SECRET_KEY`.
 
-The application expects a prepared SQLite demonstration database at:
+Apply the H-08 migration:
 
-`app/database/uniplan_test.db`
+```bash
+python migrations/apply_h08_preferences_notifications.py --database app/database/uniplan_test.db
+```
 
-For Docker deployment, the container uses `/data/uniplan.db`.
-On first startup, it initializes this database from the bundled
-synthetic sample database. A Docker named volume can preserve
-the database across container restarts.
+Start the application:
 
+```bash
+python run.py
+```
 
+Open `http://127.0.0.1:5000`.
 
+## 4. Testing
 
-## 7. Limitations
+Run the automated test suite using a temporary copy of the CI database:
 
-- Academic records and course information are simulated.
-- The application is a local demonstration prototype.
-- The GPA scale is a project demonstration configuration, not an official university grading policy.
-- No live SIS/LMS integration or official enrollment action is provided.
-- AI Study Lab user-facing processing, grounded practice generation, and quiz workflows are not yet implemented and verified.
+```bash
+TMP_DIR="$(mktemp -d)"
+export DATABASE_PATH="$TMP_DIR/uniplan_ci.db"
+export SECRET_KEY=ci-test-secret
+cp tests/fixtures/uniplan_ci_seed.db "$DATABASE_PATH"
+python migrations/apply_h08_preferences_notifications.py --database "$DATABASE_PATH"
+python -m unittest discover -s tests -v
+```
+
+**Verified results:** 490 automated tests passed on a migrated CI seed database. GitHub Actions also passed the automated test job, Docker image build, and container HTTP smoke test.
+
+## 5. Docker
+
+Build the image:
+
+```bash
+docker build -t uniplan .
+```
+
+Run with persistent database storage:
+
+```bash
+docker run --rm -p 8000:8000 -e SECRET_KEY="replace-with-a-unique-secret" -v uniplan-data:/data uniplan
+```
+
+The container initializes its demonstration database when needed and applies the H-08 migration before starting Gunicorn.
+
+## 6. Known Limitations
+
+- University records are simulated; no live SIS or LMS integration is available.
+- Saved study preferences and course self-assessments are not yet integrated into the Study Planner scheduling algorithm.
+- FR-09 does not yet provide a unified calendar containing all required academic item types.
+- FR-17 reminders are processed when the Notification Center is opened. No background scheduler, email, or push delivery is configured.
+- AI Study Lab bonus workflows (FR-18 to FR-20), including upload processing and quiz generation, are not implemented.
+- Performance, usability, and statement-coverage targets have not all been independently verified.
+
+## 7. Project Documentation
+
+- [Phase 2 Software Requirements Specification](docs/phase-2/baseline/UniPlan_Phase2_SRS_Technology_Aligned_v1.2.pdf)
+- [Phase 3 Design Document](docs/phase-3/submission/UniPlan_Phase3_Submission/UniPlan_Phase3_Design_Document.pdf)
+- [Phase 3 Documentation Overview](docs/phase-3/README.md)
+- [Manual Test Plan](tests/MANUAL_TEST_PLAN.md)
