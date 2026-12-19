@@ -18,6 +18,9 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 
 COPY --chown=uniplan:uniplan app ./app
 COPY --chown=uniplan:uniplan run.py ./run.py
+
+# Allow the unprivileged application user to store uploaded files.
+RUN install -d -o uniplan -g uniplan /app/instance
 COPY --chown=uniplan:uniplan tests/fixtures/uniplan_ci_seed.db /opt/uniplan-sample.db
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

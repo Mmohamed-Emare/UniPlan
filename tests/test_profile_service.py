@@ -38,6 +38,33 @@ class ProfileServiceTests(unittest.TestCase):
                     REFERENCES USER(user_id)
                     ON DELETE CASCADE
             );
+
+            CREATE TABLE STUDENT_PREFERENCE (
+                student_id INTEGER PRIMARY KEY,
+                preferred_study_start TEXT,
+                preferred_study_end TEXT,
+                preferred_session_minutes INTEGER NOT NULL DEFAULT 50,
+                preferred_break_minutes INTEGER NOT NULL DEFAULT 10,
+                max_daily_study_minutes INTEGER NOT NULL DEFAULT 240,
+                reminders_enabled INTEGER NOT NULL DEFAULT 1,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (student_id) REFERENCES STUDENT_PROFILE(user_id)
+                    ON DELETE CASCADE
+            );
+
+            CREATE TABLE STUDENT_AVAILABILITY (
+                availability_id INTEGER PRIMARY KEY,
+                student_id INTEGER NOT NULL,
+                day_of_week INTEGER NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
+                start_time TEXT NOT NULL,
+                end_time TEXT NOT NULL,
+                availability_type TEXT NOT NULL DEFAULT 'AVAILABLE',
+                notes TEXT,
+                FOREIGN KEY (student_id) REFERENCES STUDENT_PROFILE(user_id)
+                    ON DELETE CASCADE,
+                CHECK (start_time < end_time)
+            );
+
         """)
 
         cursor = self.db.execute("""
@@ -143,6 +170,55 @@ class ProfileServiceTests(unittest.TestCase):
             with self.subTest(level=level):
                 with self.assertRaises(ProfileValidationError):
                     self.update_profile(academic_level=level)
+
+
+    def test_study_settings_are_saved_and_loaded(self):
+        values = {
+            "preferred_study_start": "08:00",
+            "preferred_study_end": "20:00",
+            "preferred_session_minutes": "50",
+            "preferred_break_minutes": "10",
+            "max_daily_study_minutes": "240",
+            "reminders_enabled": 1,
+        }
+
+        self.service.save_study_settings(
+            self.db,
+            self.student_id,
+            values=values,
+            available_days=[0, 2, 4],
+            availability_start="09:00",
+            availability_end="14:00",
+        )
+
+        settings = self.service.get_study_settings(
+            self.db, self.student_id
+        )
+
+        self.assertEqual(
+            settings["preferences"]["preferred_session_minutes"], 50
+        )
+        self.assertEqual(settings["available_days"], [0, 2, 4])
+
+    def test_invalid_study_session_duration_is_rejected(self):
+        values = {
+            "preferred_study_start": "",
+            "preferred_study_end": "",
+            "preferred_session_minutes": "5",
+            "preferred_break_minutes": "10",
+            "max_daily_study_minutes": "240",
+            "reminders_enabled": 1,
+        }
+
+        with self.assertRaises(ProfileValidationError):
+            self.service.save_study_settings(
+                self.db,
+                self.student_id,
+                values=values,
+                available_days=[],
+                availability_start="",
+                availability_end="",
+            )
 
 
 if __name__ == "__main__":

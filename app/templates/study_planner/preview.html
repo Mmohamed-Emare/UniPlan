@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Review Study Plan | UniPlan{% endblock %}
+
+{% block content %}
+<div class="study-planner-page">
+    <section class="sp-panel">
+        <h1>Review Your Study Plan</h1>
+
+        <p><strong>{{ preview.title }}</strong></p>
+        <p>From {{ preview.start_date }} to {{ preview.end_date }}</p>
+
+        <h2>{{ preview.sessions_created }} proposed sessions</h2>
+
+        {% if preview.unscheduled_tasks %}
+            <p>
+                Some tasks could not be scheduled:
+                {{ preview.unscheduled_tasks|join(", ") }}
+            </p>
+        {% endif %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Session</th>
+                    <th>Start</th>
+                    <th>End</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in preview.sessions %}
+                    <tr>
+                        <td>{{ item.title }}</td>
+                        <td>{{ item.scheduled_start }}</td>
+                        <td>{{ item.scheduled_end }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <form method="POST"
+              action="{{ url_for('study_planner.accept_preview') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="preview_token" value="{{ preview_token }}">
+            <button type="submit" class="sp-primary-button">
+                Accept and Save Plan
+            </button>
+        </form>
+
+        <a href="{{ url_for('study_planner.index') }}">
+            Back without saving
+        </a>
+    </section>
+</div>
+{% endblock %}

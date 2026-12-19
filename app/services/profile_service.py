@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime
 
 from app.models.student_profile_details import StudentProfileDetails
 from app.repositories.profile_repository import ProfileRepository
@@ -110,3 +111,110 @@ class ProfileService:
             "program": program,
             "academic_level": academic_level_value,
         }
+
+
+    def get_study_settings(self, db, user_id):
+        return {
+            "preferences": self.profile_repository.get_study_preferences(
+                db, user_id
+            ),
+            "available_days": self.profile_repository.get_available_days(
+                db, user_id
+            ),
+            **self.profile_repository.get_availability_period(
+                db, user_id
+            ),
+        }
+
+    def save_study_settings(
+        self, db, user_id, *, values, available_days,
+        availability_start, availability_end
+    ):
+        try:
+            session = int(values["preferred_session_minutes"])
+            rest = int(values["preferred_break_minutes"])
+            daily = int(values["max_daily_study_minutes"])
+            days = sorted({int(day) for day in available_days})
+        except (ValueError, TypeError):
+            raise ProfileValidationError("Please enter valid study settings.")
+
+        if not 15 <= session <= 240 or not 0 <= rest <= 120:
+            raise ProfileValidationError("Invalid session or break duration.")
+
+        if not 15 <= daily <= 960:
+            raise ProfileValidationError("Invalid daily study limit.")
+
+        if any(day < 0 or day > 6 for day in days):
+            raise ProfileValidationError("Invalid availability day.")
+
+        start = values["preferred_study_start"]
+        end = values["preferred_study_end"]
+
+        if bool(start) != bool(end):
+            raise ProfileValidationError("Enter both preferred study times.")
+
+        for value in (start, end, availability_start, availability_end):
+            if value:
+                try:
+                    datetime.strptime(value, "%H:%M")
+                except ValueError:
+                    raise ProfileValidationError("Enter valid times.")
+
+        if start and start >= end:
+            raise ProfileValidationError("Preferred end must be after start.")
+
+        if days and (
+            not availability_start
+            or not availability_end
+            or availability_start >= availability_end
+        ):
+            raise ProfileValidationError("Enter a valid availability period.")
+
+        values["preferred_session_minutes"] = session
+        values["preferred_break_minutes"] = rest
+        values["max_daily_study_minutes"] = daily
+        values["reminders_enabled"] = int(bool(values["reminders_enabled"]))
+
+        self.profile_repository.save_study_preferences(
+            db, user_id, values
+        )
+        self.profile_repository.save_available_days(
+            db, user_id, days, availability_start, availability_end
+        )
+
+
+    def get_course_profiles(self, db, user_id):
+        return self.profile_repository.list_selected_course_profiles(
+            db, user_id
+        )
+
+    def save_course_profiles(self, db, user_id, form_data):
+        courses = self.get_course_profiles(db, user_id)
+        profiles = []
+
+        for course in courses:
+            course_id = course["course_id"]
+            difficulty = (form_data.get(f"difficulty_{course_id}") or "").strip()
+            strength = (form_data.get(f"strength_{course_id}") or "").strip()
+
+            if not difficulty and not strength:
+                continue
+
+            if not difficulty.isdigit() or not strength.isdigit():
+                raise ProfileValidationError(
+                    "Enter both course ratings using numbers from 1 to 5."
+                )
+
+            difficulty = int(difficulty)
+            strength = int(strength)
+
+            if not 1 <= difficulty <= 5 or not 1 <= strength <= 5:
+                raise ProfileValidationError(
+                    "Course ratings must be between 1 and 5."
+                )
+
+            profiles.append((course_id, difficulty, strength))
+
+        self.profile_repository.save_course_profiles(
+            db, user_id, profiles
+        )

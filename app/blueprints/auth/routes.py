@@ -296,6 +296,9 @@ def profile():
         session.clear()
         return redirect(url_for("auth.login"))
 
+    study_settings = profile_service.get_study_settings(db, student_id)
+    course_profiles = profile_service.get_course_profiles(db, student_id)
+
     if request.method == "POST":
         form_values = {
             "full_name": request.form.get("full_name", "").strip(),
@@ -305,6 +308,36 @@ def profile():
                 "academic_level", ""
             ).strip(),
         }
+
+        study_form_values = {
+            "preferred_study_start": request.form.get("preferred_study_start", "").strip(),
+            "preferred_study_end": request.form.get("preferred_study_end", "").strip(),
+            "preferred_session_minutes": request.form.get("preferred_session_minutes", ""),
+            "preferred_break_minutes": request.form.get("preferred_break_minutes", ""),
+            "max_daily_study_minutes": request.form.get("max_daily_study_minutes", ""),
+            "reminders_enabled": 1 if request.form.get("reminders_enabled") else 0,
+            "available_days": request.form.getlist("available_days"),
+            "availability_start": request.form.get("availability_start", "").strip(),
+            "availability_end": request.form.get("availability_end", "").strip(),
+        }
+
+        study_settings["preferences"].update({
+            key: study_form_values[key]
+            for key in (
+                "preferred_study_start",
+                "preferred_study_end",
+                "preferred_session_minutes",
+                "preferred_break_minutes",
+                "max_daily_study_minutes",
+                "reminders_enabled",
+            )
+        })
+        study_settings["available_days"] = [
+            int(day) for day in study_form_values["available_days"]
+            if day.isdigit()
+        ]
+        study_settings["availability_start"] = study_form_values["availability_start"]
+        study_settings["availability_end"] = study_form_values["availability_end"]
 
         try:
             updated_profile = profile_service.update_student_profile(
@@ -316,10 +349,35 @@ def profile():
                 academic_level=form_values["academic_level"],
             )
 
+            profile_service.save_study_settings(
+                db,
+                student_id,
+                values={
+                    key: study_form_values[key]
+                    for key in (
+                        "preferred_study_start",
+                        "preferred_study_end",
+                        "preferred_session_minutes",
+                        "preferred_break_minutes",
+                        "max_daily_study_minutes",
+                        "reminders_enabled",
+                    )
+                },
+                available_days=study_form_values["available_days"],
+                availability_start=study_form_values["availability_start"],
+                availability_end=study_form_values["availability_end"],
+            )
+
+            profile_service.save_course_profiles(
+                db, student_id, request.form
+            )
+
         except ProfileValidationError as exc:
             return render_template(
                 "profile.html",
                 student_profile=profile_record,
+                study_settings=study_settings,
+                course_profiles=course_profiles,
                 form_values=form_values,
                 error=str(exc),
                 updated=False,
@@ -329,6 +387,8 @@ def profile():
             return render_template(
                 "profile.html",
                 student_profile=profile_record,
+                study_settings=study_settings,
+                course_profiles=course_profiles,
                 form_values=form_values,
                 error=(
                     "That email address is already used "
@@ -341,6 +401,8 @@ def profile():
             return render_template(
                 "profile.html",
                 student_profile=profile_record,
+                study_settings=study_settings,
+                course_profiles=course_profiles,
                 form_values=form_values,
                 error=(
                     "The profile could not be saved. Check that "
@@ -357,6 +419,8 @@ def profile():
             return render_template(
                 "profile.html",
                 student_profile=profile_record,
+                study_settings=study_settings,
+                course_profiles=course_profiles,
                 form_values=form_values,
                 error=(
                     "A database error prevented your profile "
@@ -380,6 +444,8 @@ def profile():
     return render_template(
         "profile.html",
         student_profile=profile_record,
+        study_settings=study_settings,
+        course_profiles=course_profiles,
         form_values=form_values,
         error=None,
         updated=request.args.get("updated") == "1",

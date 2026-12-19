@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Recover Study Session | Study Planner{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/study_planner.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="study-planner-page">
+
+    <header class="sp-hero">
+        <div>
+            <p class="sp-eyebrow">MISSED SESSION RECOVERY</p>
+            <h1>Find a New Study Time</h1>
+            <p>
+                Review available time slots and choose one to create
+                a replacement session.
+            </p>
+        </div>
+        <a href="{{ url_for('study_planner.plan_detail', plan_id=missed_session.plan_id) }}"
+           class="sp-back-link">
+            Back to Study Plan
+        </a>
+    </header>
+
+    <section class="sp-panel">
+        <h2>{{ missed_session.title }}</h2>
+        <p class="sp-muted-text">
+            Original time:
+            {{ missed_session.scheduled_start|replace("T", " ") }}
+            to
+            {{ missed_session.scheduled_end|replace("T", " ") }}
+        </p>
+        <p>
+            Choose one of the suggested times below. UniPlan will
+            check timetable and session conflicts again when you approve it.
+        </p>
+    </section>
+
+    <section class="sp-panel">
+        <div class="sp-section-heading">
+            <div>
+                <p class="sp-eyebrow">AVAILABLE OPTIONS</p>
+                <h2>Recovery Suggestions</h2>
+            </div>
+        </div>
+
+        {% if suggestions %}
+            <div class="sp-recovery-list">
+                {% for suggestion in suggestions %}
+                    <form method="POST"
+                          action="{{ url_for('study_planner.recovery', session_id=missed_session.session_id) }}"
+                          class="sp-recovery-option">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <input type="hidden"
+                               name="selected_start"
+                               value="{{ suggestion.scheduled_start }}">
+
+                        <div>
+                            <strong>
+                                {{ suggestion.scheduled_start|replace("T", " ") }}
+                            </strong>
+                            <span>
+                                to
+                                {{ suggestion.scheduled_end|replace("T", " ") }}
+                            </span>
+                        </div>
+
+                        <button type="submit" class="sp-primary-button">
+                            Choose This Time
+                        </button>
+                    </form>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="sp-empty">
+                <h3>No recovery times available</h3>
+                <p>
+                    There are no free slots in the current recovery window.
+                    You can adjust your other sessions and try again.
+                </p>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}
